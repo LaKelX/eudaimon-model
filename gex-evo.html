@@ -2,6 +2,7 @@
 <html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0b0c%22/%3E%3Cpath d=%22M16 5l7 11-7 11-7-11z%22 fill=%22%23c9a75e%22/%3E%3C/svg%3E">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eudaimon Gamma Ecology</title>
@@ -151,8 +152,8 @@
       <h4>2 · THE GAMMA CHANNEL</h4>
       <p>Every option a customer trades, a dealer takes the other side of and delta-hedges. If dealers are long gamma they sell rallies and buy dips. If short, they chase. The open-interest book is built by the ecology, so the regime is endogenous.</p>
       <div class="eq">GEX(S) = −Σ<sub>k</sub> q<sub>k</sub>·Γ<sub>BS</sub>(S, K<sub>k</sub>, T<sub>k</sub>, σ<sub>k</sub>)·S²·1% &nbsp;&nbsp; G = GEX / depth</div>
-      <div class="eq">r<sub>t+1</sub> = λ·Σ<sub>i</sub> n<sub>i</sub>d<sub>i</sub> − h·0.92·tanh(G/0.92)·r<sub>t</sub> + σε</div>
-      <p>The hedge term saturates because dealer balance sheets are finite. As G approaches −1, the market sits on the edge of instability: small news produces outsized moves.</p>
+      <div class="eq">r<sub>t+1</sub> = λ·Σ<sub>i</sub> n<sub>i</sub>d<sub>i</sub> − k(G)·r<sub>t</sub> + arb + σε &nbsp;&nbsp; k = clip(h·0.92·tanh(G/0.92), ±0.95)</div>
+      <p>The hedge term saturates because dealer balance sheets are finite, and it never reaches 1. As it approaches −1, the market sits on the edge of instability: small news produces outsized moves. Outside arbitrage capital stays out until price is more than 50% from fundamental value, then leans against it (limits to arbitrage, Shleifer &amp; Vishny 1997).</p>
     </div>
     <div class="card">
       <h4>3 · THE CYCLE IT PRODUCES</h4>
@@ -170,6 +171,7 @@
         <li>Ni, Pearson, Poteshman & White (2021), "Does option trading have mechanical effects on stock prices?" <i>RFS</i></li>
         <li>Baltussen, Da, Lammers & Martens (2021), "Hedging demand and market intraday momentum," <i>JFE</i></li>
         <li>Barbon & Buraschi (2021), "Gamma fragility," working paper</li>
+        <li>Shleifer & Vishny (1997), "The limits of arbitrage," <i>Journal of Finance</i></li>
       </ul>
       <p class="muted" style="font-size:12px">A simulation, not a forecast. Live BTC mode seeds the option book from Deribit open interest with the standard dealer convention (customers long puts, short calls). Real dealer positioning is not public.</p>
     </div>
@@ -214,7 +216,7 @@
   seg("#speed", speed, v => { speed = +v; });
   $("#play").addEventListener("click", () => { playing = !playing; $("#play").textContent = playing ? "❚❚ PAUSE" : "▶ PLAY"; });
   $("#reset").addEventListener("click", reset);
-  const shock = pct => { S.S *= Math.exp(pct / 100); S.F *= Math.exp(pct / 200); S.rPrev = pct; S.mom += pct * 0.1; };
+  const shock = pct => { S.S *= Math.exp(pct / 100); S.F *= Math.exp(pct / 200); S.rPrev = pct; S.mom += pct * 0.1; S.GEX = E.gexTotal(S, S.S); S.G = S.GEX / (S.depthK * S.S); };
   $("#shockDn").addEventListener("click", () => shock(-8)); $("#shockUp").addEventListener("click", () => shock(8));
   $("#lgSpot").innerHTML = E.SPOT.map((n, i) => `<span><i class="key sq" style="background:${SPC[i]}"></i>${n}</span>`).join("");
   $("#lgOpt").innerHTML = E.OPT.map((n, i) => `<span><i class="key sq" style="background:${OPC[i]}"></i>${n}</span>`).join("");
@@ -237,14 +239,15 @@
   async function reset() {
     const pr = PRESETS[preset];
     const params = Object.assign({}, P, { bias: pr.bias || [0, 0, 0, 0], optBias: pr.optBias || [0, 0, 0, 0], seed: 7 });
-    liveNote = "";
+    liveNote = ""; playing = true; $("#play").textContent = "❚❚ PAUSE";
     if (preset === "live") {
-      try { live = live && Date.now() - live.at < 300000 ? live : await loadLive(); params.S0 = live.spot; params.seedBook = live.opts; liveNote = `Seeded from Deribit: ${live.opts.length} BTC options ≤45d, spot $${Math.round(live.spot).toLocaleString()} (${live.at.toISOString().slice(11, 16)} UTC).`; }
+      try { live = live && Date.now() - live.at < 300000 ? live : await loadLive(); params.S0 = live.spot; liveNote = `Seeded from Deribit: ${live.opts.length} BTC options ≤45d, spot $${Math.round(live.spot).toLocaleString()} (${live.at.toISOString().slice(11, 16)} UTC).`; }
       catch (e) { liveNote = `Could not reach Deribit (${e.message || e}). Running the synthetic book. Live seeding works on the published site.`; }
     }
     S = E.create(params);
     if (pr.shock) shock(pr.shock);
     for (let i = 0; i < 720; i++) E.step(S);
+    if (preset === "live" && live && params.S0 === live.spot) { S.S = S.F = live.spot; S.rPrev = 0; S.mom = 0; E.inject(S, live.opts); playing = false; $("#play").textContent = "▶ PLAY"; liveNote += " Paused on the live snapshot: the gamma shown is today's real Deribit book. Press PLAY to evolve it forward."; }
   }
 
   // ---------- canvas helpers ----------
@@ -276,6 +279,7 @@
     g.globalAlpha = 1; g.fillStyle = COL.faint; g.font = "10px JetBrains Mono"; g.textAlign = "left"; g.fillText("REGIME", 6, band + 9);
     g.save(); g.setLineDash([4, 3]); g.strokeStyle = COL.gold; g.lineWidth = 1.5; g.beginPath(); f.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); g.restore();
     if (prof.flip && prof.flip > lo && prof.flip < hi) { dashLine(g, x0, Y(prof.flip), w - 8, Y(prof.flip), COL.peak); g.fillStyle = COL.peak; g.font = "600 11px JetBrains Mono"; g.textAlign = "left"; g.fillText("FLIP " + px(prof.flip), x0 + 6, Y(prof.flip) - 5); }
+    if (S.liveAt != null) { const li = n - 1 - (S.t - S.liveAt); if (li >= 0) { dashLine(g, X(li), y0, X(li), y1, COL.gold); g.fillStyle = COL.gold; g.font = "700 10px JetBrains Mono"; g.textAlign = li > n * 0.8 ? "right" : "left"; g.fillText("LIVE SNAPSHOT", X(li) + (li > n * 0.8 ? -5 : 5), y0 + 10); } }
     g.strokeStyle = COL.text; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath(); s.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
     g.fillStyle = COL.text; g.beginPath(); g.arc(X(n - 1), Y(s[n - 1]), 4, 0, 7); g.fill();
     g.fillStyle = COL.faint; g.textAlign = "center"; g.font = "11px JetBrains Mono";
@@ -329,7 +333,7 @@
     geoG = { X, G, n, x0, w };
   }
   bindHover("#cG", "#tG", (x) => { const q = geoG; if (!q) return null; const i = Math.round((x - q.x0) / (q.w - q.x0 - 8) * (W - 1)) - (W - q.n); if (i < 0 || i >= q.n) return null; const v = q.G[i];
-    return `<div class="h">${((q.n - 1 - i) / 24).toFixed(1)} days ago</div><div class="r"><span>G</span><b style="color:${v >= 0 ? COL.pos : COL.neg}">${v.toFixed(3)}</b></div><div class="r"><span>Hedge effect</span><b>${v >= 0 ? "damps" : "amplifies"} ${(Math.abs(Math.tanh(v / 0.92) * 0.92 * P.hedge) * 100).toFixed(0)}% of last move</b></div>`; });
+    return `<div class="h">${((q.n - 1 - i) / 24).toFixed(1)} days ago</div><div class="r"><span>G</span><b style="color:${v >= 0 ? COL.pos : COL.neg}">${v.toFixed(3)}</b></div><div class="r"><span>Hedge effect</span><b>${v >= 0 ? "damps" : "amplifies"} ${(Math.min(0.95, Math.abs(Math.tanh(v / 0.92) * 0.92 * P.hedge)) * 100).toFixed(0)}% of last move</b></div>`; });
 
   const geoStack = {};
   function drawStack(id, key, cols, names) {
@@ -372,9 +376,9 @@
   }
   function renderRead(prof) {
     const st = stats(), sp = E.SPOT.map((nm, i) => [nm, S.n[i]]).sort((a, b) => b[1] - a[1]), op = E.OPT.map((nm, i) => [nm, S.m[i]]).sort((a, b) => b[1] - a[1]);
-    const reg = S.G >= 0, near = Math.abs(S.G) < 0.05, edge = S.G < -0.6;
+    const reg = S.G >= 0, near = Math.abs(S.k) < 0.05, edge = S.k < -0.6;
     const flipTxt = prof.flip ? `The flip sits at <b>${px(prof.flip)}</b>, ${Math.abs((prof.flip / S.S - 1) * 100).toFixed(1)}% ${prof.flip > S.S ? "above" : "below"} spot. ${prof.flip > S.S ? "A rally through it hands dealers long gamma and should calm the tape." : "A drop through it flips dealers short gamma, and that is where moves start feeding themselves."}` : "No flip within ±20%: the whole nearby range is one regime.";
-    const regTxt = near ? "Dealers are close to <b>flat gamma</b>. Hedging does little either way, so spot flow decides." : reg ? `Dealers are <b style="color:${COL.pos}">long gamma</b> (G ${S.G.toFixed(2)}). They sell rallies and buy dips, damping about ${(Math.tanh(S.G / 0.92) * 92 * P.hedge).toFixed(0)}% of each move.` : `Dealers are <b style="color:${COL.neg}">short gamma</b> (G ${S.G.toFixed(2)}). They chase the tape, amplifying about ${(Math.abs(Math.tanh(S.G / 0.92)) * 92 * P.hedge).toFixed(0)}% of each move.${edge ? " This is near the instability edge." : ""}`;
+    const regTxt = near ? "Dealers are close to <b>flat gamma</b>. Hedging does little either way, so spot flow decides." : reg ? `Dealers are <b style="color:${COL.pos}">long gamma</b> (G ${S.G.toFixed(2)}). They sell rallies and buy dips, damping about ${(Math.abs(S.k) * 100).toFixed(0)}% of each move.` : `Dealers are <b style="color:${COL.neg}">short gamma</b> (G ${S.G.toFixed(2)}). They chase the tape, amplifying about ${(Math.abs(S.k) * 100).toFixed(0)}% of each move.${edge ? " This is near the instability edge." : ""}`;
     const v = nm => nm === "Noise" ? "Noise traders lead" : nm + " lead";
     const eco = `${v(sp[0][0]).replace(/ lead$/, "")} lead spot flow (${(sp[0][1] * 100).toFixed(0)}%). ${op[0][0]} lead the option book (${(op[0][1] * 100).toFixed(0)}%)` + (op[0][0] === "Vol sellers" || op[0][0] === "Overwriters" ? ", so calm is being sold, and that builds dealer long gamma." : ", so convexity is being bought, and that pushes dealers short gamma.");
     const vol = S.iv > st.rv ? `Implied ${(S.iv * 100).toFixed(0)}% is above realized ${(st.rv * 100).toFixed(0)}%, so option sellers are being paid. Expect their share to grow.` : `Realized ${(st.rv * 100).toFixed(0)}% beats implied ${(S.iv * 100).toFixed(0)}%, so option buyers are winning. Expect the book to tilt short gamma.`;
@@ -390,9 +394,9 @@
       $("#expStatus").textContent = "Running with dealer hedging off…";
       setTimeout(() => {
         const off = E.experiment(Object.assign({}, base, { hedge: 0 }), 24, 1500);
-        const row = (lab, x) => `<tr><td>${lab}</td><td>${x.long ? (x.long.vol * 100 / 100).toFixed(1) + "%" : "–"}</td><td>${x.short ? x.short.vol.toFixed(1) + "%" : "–"}</td><td>${x.long && x.short ? (x.short.vol / x.long.vol).toFixed(2) + "×" : "–"}</td><td>${x.long ? x.long.kurt.toFixed(1) : "–"} / ${x.short ? x.short.kurt.toFixed(1) : "–"}</td><td>${(x.shortShare * 100).toFixed(0)}%</td><td>${x.pairedWins}/${x.pairedN}</td><td>${x.crashes}</td></tr>`;
+        const row = (lab, x) => `<tr><td>${lab}</td><td>${x.long ? x.long.vol.toFixed(1) + "%" : "–"}</td><td>${x.short ? x.short.vol.toFixed(1) + "%" : "–"}</td><td>${x.long && x.short ? (x.short.vol / x.long.vol).toFixed(2) + "×" : "–"}</td><td>${x.long ? x.long.kurt.toFixed(1) : "–"} / ${x.short ? x.short.kurt.toFixed(1) : "–"}</td><td>${(x.shortShare * 100).toFixed(0)}%</td><td>${x.pairedWins}/${x.pairedN}</td><td>${x.crashes}</td></tr>`;
         const mech = on.short && off.short ? on.short.vol - off.short.vol : 0, gapOff = off.short && off.long ? off.short.vol - off.long.vol : 0;
-        $("#expOut").innerHTML = `<table><thead><tr><th>Run</th><th>Vol · long γ</th><th>Vol · short γ</th><th>Ratio</th><th>Kurtosis L / S</th><th>Time short γ</th><th>Seeds short &gt; long</th><th>−10%/24h crashes</th></tr></thead><tbody>${row("Dealers hedge", on)}${row("Dealers don't hedge", off)}</tbody></table>
+        $("#expOut").innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th>Run</th><th>Vol · long γ</th><th>Vol · short γ</th><th>Ratio</th><th>Kurtosis L / S</th><th>Time short γ</th><th>Seeds short &gt; long</th><th>−10%/24h crashes</th></tr></thead><tbody>${row("Dealers hedge", on)}${row("Dealers don't hedge", off)}</tbody></table></div>
           <p style="margin:10px 0 0">With hedging on, short-gamma hours run at <b>${on.short ? on.short.vol.toFixed(1) : "–"}%</b> annualized vol against <b>${on.long ? on.long.vol.toFixed(1) : "–"}%</b> in long-gamma hours. Turning hedging off still leaves a <b>${gapOff.toFixed(1)}</b>-point gap. That part is <b>selection</b>: option buyers multiply when vol is already high. The rest, about <b>${mech.toFixed(1)}</b> points of short-gamma vol, is the <b>mechanical</b> dealer channel. The flip "works" in both cases, but only part of it is caused by hedging.</p>
           <p class="muted" style="margin:6px 0 0">Seeds 1000–1023 · 1,500 simulated hours each after a 300-hour burn-in · current slider settings · regime measured at the start of each hour.</p>`;
         $("#expStatus").textContent = "Done. Change the sliders and run again."; btn.disabled = false;
@@ -408,7 +412,8 @@
       const prof = E.profile(S);
       drawPrice(prof); drawLadder(); drawProfile(prof); drawG();
       drawStack("#cSpot", "n", SPC, E.SPOT); drawStack("#cOpt", "m", OPC, E.OPT);
-      if (frame++ % 10 === 0) { renderTiles(prof); renderRead(prof); $("#status").textContent = `t = ${S.t}h · day ${(S.t / 24).toFixed(1)}`; }
+      $("#status").textContent = `t = ${S.t}h · day ${(S.t / 24).toFixed(1)}${playing ? "" : " · paused"}`;
+      if (frame++ % 10 === 0 || !playing) { renderTiles(prof); renderRead(prof); }
     }
     requestAnimationFrame(tick);
   }

@@ -54,7 +54,7 @@
       rPrev: 0, mom: 0, rv2: Math.pow(P.ivLR * Math.sqrt(DT) * 100, 2),
       U: P.bias.slice(), Uo: P.optBias.slice(),
       n: [0.25, 0.25, 0.25, 0.25], m: [0.25, 0.25, 0.25, 0.25],
-      d: [0, 0, 0, 0], book: new Map(), G: 0, GEX: 0, iv: P.ivLR, demandPrem: 0,
+      d: [0, 0, 0, 0], book: new Map(), G: 0, GEX: 0, k: 0, iv: P.ivLR, demandPrem: 0,
       hist: { S: [], F: [], G: [], n: [], m: [], r: [], flip: [], iv: [] },
       depthK: null, flowBase: null,
     };
@@ -94,10 +94,15 @@
   function seedFromBook(s, opts) {
     // opts: [{K, cp, oi, hours}] from live Deribit; standard dealer convention: customers long puts, short calls
     let tot = 0;
-    for (const o of opts) { addOpt(s, o.cp, o.K, Math.ceil(o.hours / 24) * 24 + 8, (o.cp === "P" ? 1 : -1) * o.oi); tot += o.oi; }
+    for (const o of opts) { addOpt(s, o.cp, o.K, s.t + Math.max(1, Math.round(o.hours)), (o.cp === "P" ? 1 : -1) * o.oi); tot += o.oi; }
     s.flowBase = tot * 0.004 * s.P.flow;
     const g = gexTotal(s, s.S);
     s.depthK = Math.max(Math.abs(g) / 0.45, 1) / s.S * s.P.depth;
+  }
+
+  function inject(s, opts) { // replace the book with a live snapshot at the current simulated time
+    s.book.clear(); seedFromBook(s, opts); s.liveAt = s.t;
+    s.GEX = gexTotal(s, s.S); s.G = s.GEX / (s.depthK * s.S);
   }
 
   function ivFor(s, K, S) { return Math.max(0.05, s.iv * (1 + s.P.skew * Math.max(0, Math.log(S / K)) * 3)); }
@@ -120,10 +125,13 @@
     // 3) dealer gamma right now and hedge feedback on last move
     s.GEX = gexTotal(s, s.S); s.G = s.GEX / (s.depthK * s.S);
     // dealer balance sheets are finite: the feedback coefficient saturates just below the critical value of 1
-    const hedgeR = -P.hedge * 0.92 * Math.tanh(s.G / 0.92) * s.rPrev;
+    s.k = clamp(P.hedge * 0.92 * Math.tanh(s.G / 0.92), -0.95, 0.95); // effective feedback, always sub-critical
+    const hedgeR = -s.k * s.rPrev;
     // 4) price
     let netD = 0; for (let i = 0; i < 4; i++) netD += s.n[i] * d[i];
-    let r = P.lambda * netD + hedgeR + P.noise * gauss(R);
+    // limits to arbitrage (Shleifer–Vishny 1997): outside capital stays out until mispricing passes 50%, then leans against it
+    const mis = Math.log(s.S / s.F), arb = Math.abs(mis) > 0.5 ? -40 * (mis - Math.sign(mis) * 0.5) : 0;
+    let r = P.lambda * netD + hedgeR + arb + P.noise * gauss(R);
     r = clamp(r, -15, 15);
     s.S *= Math.exp(r / 100);
     // 5) spot fitness: profit of last period's position on this return, minus information cost for fundamentalists
@@ -196,6 +204,6 @@
       pairedWins: paired.filter(p => p.short > p.long).length, pairedN: paired.length };
   }
 
-  const API = { create, step, profile, ladder, gexTotal, experiment, SPOT, OPT, DEFAULTS, DT };
+  const API = { create, step, inject, profile, ladder, gexTotal, experiment, SPOT, OPT, DEFAULTS, DT };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.GammaEcology = API;
 })(typeof window !== "undefined" ? window : globalThis);
