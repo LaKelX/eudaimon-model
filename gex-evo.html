@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eudaimon Gamma Ecology</title>
+<meta name="description" content="An evolutionary market where trader species compete and their option positions become dealer gamma. Brock–Hommes switching, replicator selection and a dealer-hedging feedback loop, with live BTC seeding from Deribit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0b0c; --panel:#121214; --panel2:#18181b; --line:#26262a; --text:#ecebe7; --muted:#9a978f; --faint:#6d6a64; --gold:#c9a75e;
+    --pos:#3987e5; --neg:#d95926; --up:#199e70; --dn:#e66767; --peak:#9085e9; --mono:"JetBrains Mono", ui-monospace, Menlo, monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .wrap { max-width:1440px; margin:0 auto; padding:18px 16px 56px; }
+  nav.top { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; margin-bottom:14px; }
+  nav.top a { color:var(--muted); text-decoration:none; } nav.top a.on { color:var(--gold); }
+  .bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:10px 12px; font-family:var(--mono); font-size:12.5px; }
+  .brand { font-weight:700; letter-spacing:.06em; color:var(--gold); margin-right:6px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; flex-wrap:wrap; }
+  .seg button { background:transparent; color:var(--muted); border:0; padding:6px 10px; font:600 12px var(--mono); cursor:pointer; }
+  .seg button + button { border-left:1px solid var(--line); }
+  .seg button[aria-pressed=true] { background:var(--text); color:#111; }
+  .ghost { background:transparent; border:1px solid var(--line); color:var(--text); border-radius:7px; padding:6px 10px; font:600 12px var(--mono); cursor:pointer; }
+  .ghost:hover { border-color:var(--muted); } .ghost.dn { color:var(--dn); } .ghost.up { color:var(--up); }
+  .status { margin-left:auto; color:var(--muted); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:10px 0; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .tile .l { font-size:11px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+  .tile .v { font:700 20px var(--mono); margin-top:2px; font-variant-numeric:tabular-nums; }
+  .tile .s { font:12px var(--mono); color:var(--muted); }
+  .read { border:1px solid var(--line); border-left:3px solid var(--gold); background:var(--panel); border-radius:0 10px 10px 0; padding:12px 16px; margin-bottom:10px; }
+  .read .h { font:700 11px var(--mono); letter-spacing:.12em; color:var(--gold); margin-bottom:4px; }
+  .read p { margin:4px 0; } .read b { font-family:var(--mono); }
+  .main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:10px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  @media (max-width:860px) { .two { grid-template-columns:1fr; } }
+  @media (max-width:980px) { .main { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px 12px; position:relative; min-width:0; }
+  .ch { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .ch h3 { margin:0; font:700 12.5px var(--mono); letter-spacing:.06em; }
+  .ch .sub { color:var(--muted); font-size:12px; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); margin:2px 0 6px; font-family:var(--mono); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .key { width:14px; height:3px; border-radius:2px; display:inline-block; }
+  .key.sq { width:10px; height:10px; border-radius:2px; }
+  .key.dash { height:2px; background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px) !important; }
+  canvas { display:block; width:100%; cursor:crosshair; }
+  .tip { position:absolute; pointer-events:none; background:#0e0e10; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font:12px/1.5 var(--mono); display:none; z-index:20; min-width:170px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .tip .h { color:var(--muted); } .tip .r { display:flex; justify-content:space-between; gap:14px; }
+  .ctl { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 18px; font:12px var(--mono); }
+  .ctl label { display:flex; flex-direction:column; gap:3px; color:var(--muted); }
+  .ctl label span { display:flex; justify-content:space-between; } .ctl label b { color:var(--text); }
+  .ctl input[type=range] { width:100%; accent-color:var(--gold); }
+  table { width:100%; border-collapse:collapse; font:12.5px var(--mono); }
+  th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  th:first-child, td:first-child { text-align:left; } th { color:var(--muted); font-weight:600; }
+  .muted { color:var(--muted); } .err { color:var(--dn); }
+  .theory { margin-top:10px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:10px; }
+  .theory .card p { margin:6px 0; color:#d6d4ce; } .theory h4 { margin:2px 0 6px; font:700 12px var(--mono); color:var(--gold); letter-spacing:.06em; }
+  .eq { font:13px var(--mono); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin:6px 0; overflow-x:auto; white-space:nowrap; }
+  .refs { font-size:12.5px; color:var(--muted); } .refs li { margin:3px 0; }
+  .bar2 { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; font:12px var(--mono); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a href="index.html">The Evolutionary Economy</a><a href="market.html">The Market Mind</a><a href="lineage.html">The Lineage</a><a href="reality.html">Reality Board</a><a href="codex.html">The Codex</a><a href="terminal.html">Dealer Terminal</a><a href="gex-evo.html" class="on">Gamma Ecology</a><a href="field.html">The Field</a><a href="https://lakelx.github.io/eudaimon-chamber/">The Chamber</a>
+  </nav>
+
+  <div class="bar" role="toolbar" aria-label="Simulation controls">
+    <span class="brand">EUDAIMON · GAMMA ECOLOGY</span>
+    <div class="seg" id="preset">
+      <button data-v="balanced">BALANCED</button><button data-v="calm">VOL-SELLER CALM</button><button data-v="panic">PUT PANIC</button><button data-v="frenzy">CALL FRENZY</button><button data-v="live">LIVE BTC</button>
+    </div>
+    <button class="ghost" id="play">❚❚ PAUSE</button>
+    <div class="seg" id="speed" title="Simulated hours per frame"><button data-v="1">1×</button><button data-v="4">4×</button><button data-v="16">16×</button></div>
+    <button class="ghost dn" id="shockDn">SHOCK −8%</button><button class="ghost up" id="shockUp">SHOCK +8%</button>
+    <button class="ghost" id="reset">RESET</button>
+    <span class="status" id="status">t = 0h</span>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="read" id="read"><div class="h">THE READ</div><p class="muted">Warming up…</p></div>
+
+  <div class="main">
+    <div class="card">
+      <div class="ch"><h3>PRICE · FUNDAMENTAL · REGIME</h3><span class="sub">last 30 simulated days · band = dealer gamma regime</span></div>
+      <div class="legend">
+        <span><i class="key" style="background:var(--text)"></i>Price</span>
+        <span style="color:var(--gold)"><i class="key dash"></i>Fundamental value</span>
+        <span style="color:var(--peak)"><i class="key dash"></i>Gamma flip</span>
+        <span><i class="key sq" style="background:var(--pos)"></i>Long gamma (damping)</span>
+        <span><i class="key sq" style="background:var(--neg)"></i>Short gamma (amplifying)</span>
+      </div>
+      <canvas id="cPrice" height="420"></canvas><div class="tip" id="tPrice"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>DEALER GEX BY STRIKE</h3><span class="sub">$ per 1% move</span></div>
+      <div class="legend"><span><i class="key sq" style="background:var(--pos)"></i>Long γ</span><span><i class="key sq" style="background:var(--neg)"></i>Short γ</span><span style="color:var(--gold)"><i class="key" style="background:var(--gold)"></i>Spot</span></div>
+      <canvas id="cLadder" height="420"></canvas><div class="tip" id="tLadder"></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="ch"><h3>GAMMA PROFILE</h3><span class="sub">dealer GEX if spot moved to x (±20%)</span></div>
+      <div class="legend"><span><i class="key" style="background:var(--text)"></i>Net dealer GEX</span><span style="color:var(--peak)"><i class="key dash"></i>Flip</span><span style="color:var(--gold)"><i class="key dash"></i>Spot</span></div>
+      <canvas id="cProfile" height="250"></canvas><div class="tip" id="tProfile"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>FEEDBACK COEFFICIENT G</h3><span class="sub">GEX ÷ depth · hedge flow = −G × last move</span></div>
+      <div class="legend"><span><i class="key" style="background:var(--text)"></i>G</span><span style="color:var(--dn)"><i class="key dash"></i>−1 instability edge</span></div>
+      <canvas id="cG" height="250"></canvas><div class="tip" id="tG"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>SPOT ECOLOGY</h3><span class="sub">population shares · Brock–Hommes switching</span></div>
+      <div class="legend" id="lgSpot"></div>
+      <canvas id="cSpot" height="220"></canvas><div class="tip" id="tSpot"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>OPTION ECOLOGY</h3><span class="sub">who is writing the gamma</span></div>
+      <div class="legend" id="lgOpt"></div>
+      <canvas id="cOpt" height="220"></canvas><div class="tip" id="tOpt"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="ch"><h3>PARAMETERS</h3><span class="sub">changes apply on reset · the experiment uses these too</span></div>
+    <div class="ctl" id="ctl"></div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="ch"><h3>EXPERIMENT · DOES PRICE RESPECT THE GAMMA FLIP?</h3><span class="sub">Monte Carlo over seeds, hourly returns bucketed by dealer regime at the start of each hour</span></div>
+    <div class="bar2"><button class="ghost" id="runExp">RUN 24 SEEDS × 1,500 h</button><span class="muted" id="expStatus">Hedge on vs. hedge off separates the mechanical effect from selection.</span></div>
+    <div id="expOut"></div>
+  </div>
+
+  <div class="theory">
+    <div class="card">
+      <h4>1 · TWO EVOLVING POPULATIONS</h4>
+      <p>Spot traders (fundamentalists, trend chasers, contrarians, noise) and option customers (put hedgers, call speculators, overwriters, vol sellers) each choose a strategy by its recent fitness. Strategies that made money gain followers. This is Brock–Hommes adaptive belief switching, a discrete-choice version of replicator dynamics, with a mutation floor so no species goes extinct.</p>
+      <div class="eq">U<sub>i,t</sub> = m·U<sub>i,t−1</sub> + (1−m)·π<sub>i,t</sub> &nbsp;&nbsp; n<sub>i,t</sub> = (1−μ)·e<sup>βU<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>βU<sub>j</sub></sup> + μ/4</div>
+      <p>Option fitness is the economics of being long gamma: an option buyer earns realized variance minus implied variance, plus direction. Calm markets reward sellers. Shocks reward buyers.</p>
+      <div class="eq">π<sub>long option</sub> ∝ (r<sub>t</sub>² − σ<sub>imp</sub>²Δt) / σ<sub>imp</sub>²Δt &nbsp;± direction</div>
+    </div>
+    <div class="card">
+      <h4>2 · THE GAMMA CHANNEL</h4>
+      <p>Every option a customer trades, a dealer takes the other side of and delta-hedges. If dealers are long gamma they sell rallies and buy dips. If short, they chase. The open-interest book is built by the ecology, so the regime is endogenous.</p>
+      <div class="eq">GEX(S) = −Σ<sub>k</sub> q<sub>k</sub>·Γ<sub>BS</sub>(S, K<sub>k</sub>, T<sub>k</sub>, σ<sub>k</sub>)·S²·1% &nbsp;&nbsp; G = GEX / depth</div>
+      <div class="eq">r<sub>t+1</sub> = λ·Σ<sub>i</sub> n<sub>i</sub>d<sub>i</sub> − h·0.92·tanh(G/0.92)·r<sub>t</sub> + σε</div>
+      <p>The hedge term saturates because dealer balance sheets are finite. As G approaches −1, the market sits on the edge of instability: small news produces outsized moves.</p>
+    </div>
+    <div class="card">
+      <h4>3 · THE CYCLE IT PRODUCES</h4>
+      <p>Calm → vol sellers win → dealers get long gamma → moves are damped → calm deepens and implied vol collapses. Then a shock → realized beats implied → buyers win → dealers flip short gamma → moves are amplified → the shock feeds itself. This is Minsky's stability-breeds-instability, written in options.</p>
+      <p>The experiment separates <b>mechanical</b> amplification (hedging on vs. off) from <b>selection</b> (option buyers arrive when vol is already high). Both are real. Most empirical work on the gamma flip cannot tell them apart. This model can.</p>
+    </div>
+    <div class="card">
+      <h4>SOURCES</h4>
+      <ul class="refs">
+        <li>Brock & Hommes (1998), "Heterogeneous beliefs and routes to chaos in a simple asset pricing model," <i>JEDC</i></li>
+        <li>Lux & Marchesi (1999), "Scaling and criticality in a stochastic multi-agent model of a financial market," <i>Nature</i></li>
+        <li>Farmer (2002), "Market force, ecology and evolution," <i>Industrial and Corporate Change</i></li>
+        <li>Evstigneev, Hens & Schenk-Hoppé (2009), "Evolutionary finance," in <i>Handbook of Financial Markets</i></li>
+        <li>Nelson & Winter (1982), <i>An Evolutionary Theory of Economic Change</i></li>
+        <li>Ni, Pearson, Poteshman & White (2021), "Does option trading have mechanical effects on stock prices?" <i>RFS</i></li>
+        <li>Baltussen, Da, Lammers & Martens (2021), "Hedging demand and market intraday momentum," <i>JFE</i></li>
+        <li>Barbon & Buraschi (2021), "Gamma fragility," working paper</li>
+      </ul>
+      <p class="muted" style="font-size:12px">A simulation, not a forecast. Live BTC mode seeds the option book from Deribit open interest with the standard dealer convention (customers long puts, short calls). Real dealer positioning is not public.</p>
+    </div>
+  </div>
+</div>
+
+<script src="gex-evo.js"></script>
+<script>
+(() => {
+  "use strict";
+  const E = window.GammaEcology, $ = q => document.querySelector(q);
+  const COL = { text:"#ecebe7", muted:"#9a978f", faint:"#6d6a64", line:"#26262a", gold:"#c9a75e", pos:"#3987e5", neg:"#d95926", up:"#199e70", dn:"#e66767", peak:"#9085e9" };
+  const SPC = ["#c98500", "#9085e9", "#199e70", "#6d6a64"], OPC = ["#c98500", "#9085e9", "#3987e5", "#199e70"];
+  const PRESETS = {
+    balanced: {},
+    calm: { optBias: [-0.03, -0.03, 0.03, 0.03] },
+    panic: { optBias: [0.04, 0, -0.03, -0.03], shock: -6 },
+    frenzy: { optBias: [-0.01, 0.05, -0.03, 0], bias: [0, 0.02, 0, 0] },
+    live: {},
+  };
+  const SLIDERS = [
+    ["beta", "Intensity of choice β", 0.5, 8, 0.1, "how fast traders switch to winning strategies"],
+    ["memory", "Fitness memory m", 0.9, 0.995, 0.001, "how long past profits are remembered"],
+    ["mutation", "Mutation μ", 0, 0.2, 0.005, "minimum population share for every species"],
+    ["hedge", "Dealer hedge intensity h", 0, 1.5, 0.05, "0 = dealers do not hedge"],
+    ["depth", "Market depth", 0.3, 4, 0.05, "higher = gamma matters less"],
+    ["flow", "Option flow", 0.2, 3, 0.05, "options traded per hour"],
+    ["lambda", "Spot price impact λ", 0.1, 1.5, 0.05, "% move per unit of net demand"],
+    ["noise", "Noise σ (%/h)", 0.1, 1.2, 0.05, "idiosyncratic hourly noise"],
+    ["ivLR", "Long-run implied vol", 0.2, 1.2, 0.01, "anchor for implied vol"],
+    ["jumpP", "News jump probability /h", 0, 0.02, 0.001, "fundamental shocks"],
+  ];
+  const P = Object.assign({}, E.DEFAULTS);
+  let S, preset = "balanced", speed = 4, playing = true, live = null, liveNote = "";
+
+  // ---------- controls ----------
+  $("#ctl").innerHTML = SLIDERS.map(([k, lab, a, b, st, hint]) => `<label title="${hint}"><span>${lab}<b id="v_${k}"></b></span><input type="range" id="s_${k}" min="${a}" max="${b}" step="${st}" value="${P[k]}"><small class="muted">${hint}</small></label>`).join("");
+  const fmtP = (k, v) => k === "jumpP" ? (+v).toFixed(3) : k === "memory" ? (+v).toFixed(3) : (+v).toFixed(2);
+  SLIDERS.forEach(([k]) => { const el = $("#s_" + k); const upd = () => { P[k] = +el.value; $("#v_" + k).textContent = fmtP(k, el.value); }; el.addEventListener("input", upd); el.addEventListener("change", reset); upd(); });
+  function seg(id, cur, fn) { const el = $(id); const mark = v => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(v))); mark(cur); el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mark(b.dataset.v); fn(b.dataset.v); }); }
+  seg("#preset", preset, v => { preset = v; reset(); });
+  seg("#speed", speed, v => { speed = +v; });
+  $("#play").addEventListener("click", () => { playing = !playing; $("#play").textContent = playing ? "❚❚ PAUSE" : "▶ PLAY"; });
+  $("#reset").addEventListener("click", reset);
+  const shock = pct => { S.S *= Math.exp(pct / 100); S.F *= Math.exp(pct / 200); S.rPrev = pct; S.mom += pct * 0.1; };
+  $("#shockDn").addEventListener("click", () => shock(-8)); $("#shockUp").addEventListener("click", () => shock(8));
+  $("#lgSpot").innerHTML = E.SPOT.map((n, i) => `<span><i class="key sq" style="background:${SPC[i]}"></i>${n}</span>`).join("");
+  $("#lgOpt").innerHTML = E.OPT.map((n, i) => `<span><i class="key sq" style="background:${OPC[i]}"></i>${n}</span>`).join("");
+
+  async function loadLive() {
+    const MON = { JAN:0, FEB:1, MAR:2, APR:3, MAY:4, JUN:5, JUL:6, AUG:7, SEP:8, OCT:9, NOV:10, DEC:11 };
+    const get = async p => { const r = await fetch("https://www.deribit.com/api/v2/public/" + p); const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result; };
+    const [book, idx] = await Promise.all([get("get_book_summary_by_currency?currency=BTC&kind=option"), get("get_index_price?index_name=btc_usd")]);
+    const now = Date.now(), opts = [];
+    for (const o of book) {
+      const p = o.instrument_name.split("-"); if (p.length !== 4 || !o.open_interest) continue;
+      const m = p[1].match(/^(\d{1,2})([A-Z]{3})(\d{2})$/); if (!m) continue;
+      const hours = (Date.UTC(2000 + +m[3], MON[m[2]], +m[1], 8) - now) / 3600000;
+      if (hours <= 1 || hours > 45 * 24) continue;
+      opts.push({ K: +p[2], cp: p[3], oi: o.open_interest, hours });
+    }
+    return { spot: idx.index_price, opts, at: new Date() };
+  }
+
+  async function reset() {
+    const pr = PRESETS[preset];
+    const params = Object.assign({}, P, { bias: pr.bias || [0, 0, 0, 0], optBias: pr.optBias || [0, 0, 0, 0], seed: 7 });
+    liveNote = "";
+    if (preset === "live") {
+      try { live = live && Date.now() - live.at < 300000 ? live : await loadLive(); params.S0 = live.spot; params.seedBook = live.opts; liveNote = `Seeded from Deribit: ${live.opts.length} BTC options ≤45d, spot $${Math.round(live.spot).toLocaleString()} (${live.at.toISOString().slice(11, 16)} UTC).`; }
+      catch (e) { liveNote = `Could not reach Deribit (${e.message || e}). Running the synthetic book. Live seeding works on the published site.`; }
+    }
+    S = E.create(params);
+    if (pr.shock) shock(pr.shock);
+    for (let i = 0; i < 720; i++) E.step(S);
+  }
+
+  // ---------- canvas helpers ----------
+  function ctx(c) { const r = devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute("height"); if (c.width !== w * r || c.height !== h * r) { c.width = w * r; c.height = h * r; c.style.height = h + "px"; } const g = c.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h }; }
+  const money = v => { const a = Math.abs(v), s = v < 0 ? "−" : ""; return a >= 1e9 ? s + "$" + (a / 1e9).toFixed(2) + "B" : a >= 1e6 ? s + "$" + (a / 1e6).toFixed(2) + "M" : a >= 1e3 ? s + "$" + (a / 1e3).toFixed(1) + "K" : s + "$" + a.toFixed(0); };
+  const px = v => v >= 1000 ? Math.round(v).toLocaleString() : v >= 100 ? v.toFixed(1) : v.toFixed(2);
+  function axisY(g, x0, w, y, lab) { g.strokeStyle = COL.line; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y + 0.5); g.lineTo(w, y + 0.5); g.stroke(); g.fillStyle = COL.faint; g.font = "11px JetBrains Mono"; g.textAlign = "right"; g.fillText(lab, x0 - 6, y + 4); }
+  function dashLine(g, x1, y1, x2, y2, col) { g.save(); g.setLineDash([4, 3]); g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore(); }
+  const hover = {};
+  function tipAt(id, html, x, y, card) { const t = $(id); if (!html) { t.style.display = "none"; return; } t.innerHTML = html; t.style.display = "block"; const cw = card.clientWidth; t.style.left = Math.min(x + 14, cw - t.offsetWidth - 6) + "px"; t.style.top = (y + 10) + "px"; }
+  function bindHover(canvasId, tipId, fn) {
+    const c = $(canvasId), card = c.parentElement;
+    c.addEventListener("mousemove", e => { const r = c.getBoundingClientRect(); hover[canvasId] = { x: e.clientX - r.left, y: e.clientY - r.top }; tipAt(tipId, fn(hover[canvasId].x, hover[canvasId].y), e.clientX - card.getBoundingClientRect().left, e.clientY - card.getBoundingClientRect().top, card); });
+    c.addEventListener("mouseleave", () => { hover[canvasId] = null; tipAt(tipId, null); });
+  }
+  const W = 720; // 30 days of hours
+  const win = arr => arr.slice(-W);
+
+  // ---------- charts ----------
+  let geoPrice = null;
+  function drawPrice(prof) {
+    const { g, w, h } = ctx($("#cPrice")), H = S.hist, s = win(H.S), f = win(H.F), G = win(H.G), n = s.length; if (n < 2) return;
+    const x0 = 62, y0 = 10, y1 = h - 34, band = h - 22;
+    let lo = Math.min(...s, ...f), hi = Math.max(...s, ...f); if (prof.flip && prof.flip > lo * 0.97 && prof.flip < hi * 1.03) { lo = Math.min(lo, prof.flip); hi = Math.max(hi, prof.flip); }
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const X = i => x0 + (w - x0 - 8) * i / (W - 1) + (W - n) * (w - x0 - 8) / (W - 1), Y = v => y1 - (y1 - y0) * (v - lo) / (hi - lo);
+    for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; axisY(g, x0, w, Y(v), px(v)); }
+    for (let i = 0; i < n; i++) { g.fillStyle = G[i] >= 0 ? COL.pos : COL.neg; g.globalAlpha = 0.25 + 0.6 * Math.min(1, Math.abs(G[i]) / 0.6); g.fillRect(X(i), band, Math.max(1, (w - x0) / W + 0.5), 10); }
+    g.globalAlpha = 1; g.fillStyle = COL.faint; g.font = "10px JetBrains Mono"; g.textAlign = "left"; g.fillText("REGIME", 6, band + 9);
+    g.save(); g.setLineDash([4, 3]); g.strokeStyle = COL.gold; g.lineWidth = 1.5; g.beginPath(); f.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); g.restore();
+    if (prof.flip && prof.flip > lo && prof.flip < hi) { dashLine(g, x0, Y(prof.flip), w - 8, Y(prof.flip), COL.peak); g.fillStyle = COL.peak; g.font = "600 11px JetBrains Mono"; g.textAlign = "left"; g.fillText("FLIP " + px(prof.flip), x0 + 6, Y(prof.flip) - 5); }
+    g.strokeStyle = COL.text; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath(); s.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
+    g.fillStyle = COL.text; g.beginPath(); g.arc(X(n - 1), Y(s[n - 1]), 4, 0, 7); g.fill();
+    g.fillStyle = COL.faint; g.textAlign = "center"; g.font = "11px JetBrains Mono";
+    for (let d = 0; d <= 30; d += 5) { const i = n - 1 - d * 24; if (i >= 0) g.fillText(d ? "−" + d + "d" : "now", X(i), h - 26 + 24); }
+    geoPrice = { X, Y, n, x0, w, s, f, G, t0: S.t - n };
+    const hv = hover["#cPrice"]; if (hv) { const i = Math.round((hv.x - X(0)) / ((w - x0 - 8) / (W - 1))); if (i >= 0 && i < n) { g.strokeStyle = COL.muted; g.lineWidth = 1; g.beginPath(); g.moveTo(X(i) + 0.5, y0); g.lineTo(X(i) + 0.5, y1); g.stroke(); g.fillStyle = COL.text; g.beginPath(); g.arc(X(i), Y(s[i]), 4, 0, 7); g.fill(); } }
+  }
+  bindHover("#cPrice", "#tPrice", (x) => { const q = geoPrice; if (!q) return null; const i = Math.round((x - q.X(0)) / ((q.w - q.x0 - 8) / (W - 1))); if (i < 0 || i >= q.n) return null;
+    const G = q.G[i], ago = q.n - 1 - i; return `<div class="h">${ago ? (ago / 24).toFixed(1) + " days ago" : "now"}</div><div class="r"><span>Price</span><b>${px(q.s[i])}</b></div><div class="r"><span>Fundamental</span><b>${px(q.f[i])}</b></div><div class="r"><span>Mispricing</span><b>${((q.s[i] / q.f[i] - 1) * 100).toFixed(1)}%</b></div><div class="r"><span>Regime</span><b style="color:${G >= 0 ? COL.pos : COL.neg}">${G >= 0 ? "LONG" : "SHORT"} γ (G ${G.toFixed(2)})</b></div>`; });
+
+  let geoLad = null;
+  function drawLadder() {
+    const { g, w, h } = ctx($("#cLadder")); const lad = E.ladder(S).filter(r => Math.abs(r.K / S.S - 1) < 0.15);
+    if (!lad.length) return; const mx = Math.max(...lad.map(r => Math.abs(r.v))) || 1, mid = (w + 64) / 2, rh = Math.max(3, Math.min(14, (h - 10) / lad.length));
+    const top = Math.max(4, (h - rh * lad.length) / 2);
+    g.strokeStyle = COL.line; g.beginPath(); g.moveTo(mid + 0.5, 0); g.lineTo(mid + 0.5, h); g.stroke();
+    let spotY = null;
+    lad.forEach((r, i) => { const y = top + i * rh, len = (w - 64 - 16) / 2 * Math.abs(r.v) / mx; g.fillStyle = r.v >= 0 ? COL.pos : COL.neg;
+      g.fillRect(r.v >= 0 ? mid + 1 : mid - 1 - len, y + 1, len, Math.max(1, rh - 2));
+      if (rh >= 9 || i % Math.ceil(9 / rh) === 0) { g.fillStyle = COL.faint; g.font = "10px JetBrains Mono"; g.textAlign = "right"; g.fillText(px(r.K), 58, y + rh / 2 + 3); }
+      if (spotY === null && r.K <= S.S) spotY = y; });
+    if (spotY !== null) { g.strokeStyle = COL.gold; g.lineWidth = 1.5; g.beginPath(); g.moveTo(64, spotY); g.lineTo(w, spotY); g.stroke(); g.fillStyle = COL.gold; g.font = "700 10px JetBrains Mono"; g.textAlign = "right"; g.fillText("SPOT " + px(S.S), w - 4, spotY - 3); }
+    geoLad = { lad, top, rh };
+  }
+  bindHover("#cLadder", "#tLadder", (x, y) => { const q = geoLad; if (!q) return null; const i = Math.floor((y - q.top) / q.rh); const r = q.lad[i]; if (!r) return null;
+    return `<div class="h">Strike ${px(r.K)} (${((r.K / S.S - 1) * 100).toFixed(1)}% from spot)</div><div class="r"><span>Dealer GEX</span><b style="color:${r.v >= 0 ? COL.pos : COL.neg}">${money(r.v)}</b></div>`; });
+
+  let geoProf = null;
+  function drawProfile(prof) {
+    const { g, w, h } = ctx($("#cProfile")), xs = prof.xs, ys = prof.ys, x0 = 70, y0 = 10, y1 = h - 26;
+    const m = Math.max(...ys.map(Math.abs)) || 1, X = v => x0 + (w - x0 - 8) * (v - xs[0]) / (xs[xs.length - 1] - xs[0]), Y = v => (y0 + y1) / 2 - (y1 - y0) / 2 * v / m;
+    axisY(g, x0, w, Y(m), money(m)); axisY(g, x0, w, Y(0), "0"); axisY(g, x0, w, Y(-m), money(-m));
+    g.globalAlpha = 0.18; for (let i = 1; i < xs.length; i++) { g.fillStyle = ys[i] >= 0 ? COL.pos : COL.neg; g.fillRect(X(xs[i - 1]), Math.min(Y(0), Y(ys[i])), X(xs[i]) - X(xs[i - 1]) + 0.5, Math.abs(Y(ys[i]) - Y(0))); } g.globalAlpha = 1;
+    g.strokeStyle = COL.text; g.lineWidth = 2; g.beginPath(); xs.forEach((v, i) => i ? g.lineTo(X(v), Y(ys[i])) : g.moveTo(X(v), Y(ys[i]))); g.stroke();
+    dashLine(g, X(S.S), y0, X(S.S), y1, COL.gold); if (prof.flip) dashLine(g, X(prof.flip), y0, X(prof.flip), y1, COL.peak);
+    g.fillStyle = COL.faint; g.font = "11px JetBrains Mono"; g.textAlign = "center"; [0, 0.25, 0.5, 0.75, 1].forEach(t => { const v = xs[0] + (xs[xs.length - 1] - xs[0]) * t; g.fillText(px(v), X(v), h - 8); });
+    geoProf = { X, xs, ys, x0, w };
+    const hv = hover["#cProfile"]; if (hv) { const i = Math.round((hv.x - x0) / (w - x0 - 8) * (xs.length - 1)); if (xs[i]) { g.fillStyle = COL.text; g.beginPath(); g.arc(X(xs[i]), Y(ys[i]), 4, 0, 7); g.fill(); } }
+  }
+  bindHover("#cProfile", "#tProfile", (x) => { const q = geoProf; if (!q) return null; const i = Math.round((x - q.x0) / (q.w - q.x0 - 8) * (q.xs.length - 1)); if (!q.xs[i]) return null;
+    return `<div class="h">If spot = ${px(q.xs[i])} (${((q.xs[i] / S.S - 1) * 100).toFixed(1)}%)</div><div class="r"><span>Dealer GEX</span><b style="color:${q.ys[i] >= 0 ? COL.pos : COL.neg}">${money(q.ys[i])}</b></div>`; });
+
+  let geoG = null;
+  function drawG() {
+    const { g, w, h } = ctx($("#cG")), G = win(S.hist.G), n = G.length, x0 = 44, y0 = 10, y1 = h - 26;
+    const m = Math.max(1.1, ...G.map(Math.abs)), X = i => x0 + (w - x0 - 8) * (i + W - n) / (W - 1), Y = v => (y0 + y1) / 2 - (y1 - y0) / 2 * v / m;
+    axisY(g, x0, w, Y(0), "0"); axisY(g, x0, w, Y(m * 0.9), (m * 0.9).toFixed(1)); dashLine(g, x0, Y(-1), w - 8, Y(-1), COL.dn);
+    g.fillStyle = COL.dn; g.font = "10px JetBrains Mono"; g.textAlign = "left"; g.fillText("−1", 20, Y(-1) + 4);
+    g.globalAlpha = 0.3; for (let i = 0; i < n; i++) { g.fillStyle = G[i] >= 0 ? COL.pos : COL.neg; g.fillRect(X(i), Math.min(Y(0), Y(G[i])), Math.max(1, (w - x0) / W + 0.5), Math.abs(Y(G[i]) - Y(0))); } g.globalAlpha = 1;
+    g.strokeStyle = COL.text; g.lineWidth = 2; g.beginPath(); G.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
+    geoG = { X, G, n, x0, w };
+  }
+  bindHover("#cG", "#tG", (x) => { const q = geoG; if (!q) return null; const i = Math.round((x - q.x0) / (q.w - q.x0 - 8) * (W - 1)) - (W - q.n); if (i < 0 || i >= q.n) return null; const v = q.G[i];
+    return `<div class="h">${((q.n - 1 - i) / 24).toFixed(1)} days ago</div><div class="r"><span>G</span><b style="color:${v >= 0 ? COL.pos : COL.neg}">${v.toFixed(3)}</b></div><div class="r"><span>Hedge effect</span><b>${v >= 0 ? "damps" : "amplifies"} ${(Math.abs(Math.tanh(v / 0.92) * 0.92 * P.hedge) * 100).toFixed(0)}% of last move</b></div>`; });
+
+  const geoStack = {};
+  function drawStack(id, key, cols, names) {
+    const { g, w, h } = ctx($(id)), A = win(S.hist[key]), n = A.length, x0 = 34, y0 = 6, y1 = h - 20;
+    const X = i => x0 + (w - x0 - 8) * (i + W - n) / (W - 1), Y = v => y1 - (y1 - y0) * v;
+    const gap = 2 / (y1 - y0);
+    for (let k = 3; k >= 0; k--) {
+      g.fillStyle = cols[k]; g.beginPath();
+      for (let i = 0; i < n; i++) { let c = 0; for (let j = 0; j < k; j++) c += A[i][j]; const top = c + A[i][k] - (k < 3 ? gap / 2 : 0); i ? g.lineTo(X(i), Y(top)) : g.moveTo(X(i), Y(top)); }
+      for (let i = n - 1; i >= 0; i--) { let c = 0; for (let j = 0; j < k; j++) c += A[i][j]; g.lineTo(X(i), Y(c + (k > 0 ? gap / 2 : 0))); }
+      g.closePath(); g.fill();
+    }
+    g.fillStyle = COL.faint; g.font = "10px JetBrains Mono"; g.textAlign = "right"; ["0%", "50%", "100%"].forEach((l, i) => g.fillText(l, x0 - 4, Y(i / 2) + 3));
+    geoStack[id] = { X, A, n, x0, w, names, cols };
+    const hv = hover[id]; if (hv) { const i = Math.round((hv.x - x0) / (w - x0 - 8) * (W - 1)) - (W - n); if (i >= 0 && i < n) { g.strokeStyle = COL.text; g.lineWidth = 1; g.beginPath(); g.moveTo(X(i) + 0.5, y0); g.lineTo(X(i) + 0.5, y1); g.stroke(); } }
+  }
+  const stackTip = id => (x) => { const q = geoStack[id]; if (!q) return null; const i = Math.round((x - q.x0) / (q.w - q.x0 - 8) * (W - 1)) - (W - q.n); if (i < 0 || i >= q.n) return null;
+    return `<div class="h">${((q.n - 1 - i) / 24).toFixed(1)} days ago</div>` + q.names.map((nm, k) => `<div class="r"><span><i class="key sq" style="background:${q.cols[k]};margin-right:6px"></i>${nm}</span><b>${(q.A[i][k] * 100).toFixed(0)}%</b></div>`).join(""); };
+  bindHover("#cSpot", "#tSpot", stackTip("#cSpot")); bindHover("#cOpt", "#tOpt", stackTip("#cOpt"));
+
+  // ---------- tiles + read ----------
+  function stats() {
+    const r = win(S.hist.r), n = r.length; let m = 0; r.forEach(x => m += x); m /= n || 1; let v = 0; r.forEach(x => v += (x - m) ** 2); v /= n || 1;
+    const s = win(S.hist.S); let peak = s[0], dd = 0; s.forEach(x => { peak = Math.max(peak, x); dd = Math.min(dd, x / peak - 1); });
+    return { rv: Math.sqrt(v) / 100 * Math.sqrt(8760), dd };
+  }
+  function renderTiles(prof) {
+    const st = stats(), mis = S.S / S.F - 1, reg = S.G >= 0;
+    const T = [
+      ["Price", px(S.S), `t = ${(S.t / 24).toFixed(1)} days`],
+      ["Fundamental", px(S.F), `${mis >= 0 ? "+" : ""}${(mis * 100).toFixed(1)}% mispriced`],
+      ["Dealer GEX", money(S.GEX), "per 1% move", S.GEX >= 0 ? COL.pos : COL.neg],
+      ["Regime", reg ? "LONG γ" : "SHORT γ", `G = ${S.G.toFixed(2)} · ${reg ? "damping" : "amplifying"}`, reg ? COL.pos : COL.neg],
+      ["Gamma flip", prof.flip ? px(prof.flip) : "none ±20%", prof.flip ? `${((prof.flip / S.S - 1) * 100).toFixed(1)}% from spot` : "one regime across the range"],
+      ["Realized vol", (st.rv * 100).toFixed(0) + "%", "annualized, 30d"],
+      ["Implied vol", (S.iv * 100).toFixed(0) + "%", S.iv > st.rv ? "rich vs realized" : "cheap vs realized"],
+      ["Max drawdown", (st.dd * 100).toFixed(1) + "%", "last 30 days"],
+    ];
+    $("#tiles").innerHTML = T.map(([l, v, s, c]) => `<div class="tile"><div class="l">${l}</div><div class="v" ${c ? `style="color:${c}"` : ""}>${v}</div><div class="s">${s}</div></div>`).join("");
+  }
+  function renderRead(prof) {
+    const st = stats(), sp = E.SPOT.map((nm, i) => [nm, S.n[i]]).sort((a, b) => b[1] - a[1]), op = E.OPT.map((nm, i) => [nm, S.m[i]]).sort((a, b) => b[1] - a[1]);
+    const reg = S.G >= 0, near = Math.abs(S.G) < 0.05, edge = S.G < -0.6;
+    const flipTxt = prof.flip ? `The flip sits at <b>${px(prof.flip)}</b>, ${Math.abs((prof.flip / S.S - 1) * 100).toFixed(1)}% ${prof.flip > S.S ? "above" : "below"} spot. ${prof.flip > S.S ? "A rally through it hands dealers long gamma and should calm the tape." : "A drop through it flips dealers short gamma, and that is where moves start feeding themselves."}` : "No flip within ±20%: the whole nearby range is one regime.";
+    const regTxt = near ? "Dealers are close to <b>flat gamma</b>. Hedging does little either way, so spot flow decides." : reg ? `Dealers are <b style="color:${COL.pos}">long gamma</b> (G ${S.G.toFixed(2)}). They sell rallies and buy dips, damping about ${(Math.tanh(S.G / 0.92) * 92 * P.hedge).toFixed(0)}% of each move.` : `Dealers are <b style="color:${COL.neg}">short gamma</b> (G ${S.G.toFixed(2)}). They chase the tape, amplifying about ${(Math.abs(Math.tanh(S.G / 0.92)) * 92 * P.hedge).toFixed(0)}% of each move.${edge ? " This is near the instability edge." : ""}`;
+    const v = nm => nm === "Noise" ? "Noise traders lead" : nm + " lead";
+    const eco = `${v(sp[0][0]).replace(/ lead$/, "")} lead spot flow (${(sp[0][1] * 100).toFixed(0)}%). ${op[0][0]} lead the option book (${(op[0][1] * 100).toFixed(0)}%)` + (op[0][0] === "Vol sellers" || op[0][0] === "Overwriters" ? ", so calm is being sold, and that builds dealer long gamma." : ", so convexity is being bought, and that pushes dealers short gamma.");
+    const vol = S.iv > st.rv ? `Implied ${(S.iv * 100).toFixed(0)}% is above realized ${(st.rv * 100).toFixed(0)}%, so option sellers are being paid. Expect their share to grow.` : `Realized ${(st.rv * 100).toFixed(0)}% beats implied ${(S.iv * 100).toFixed(0)}%, so option buyers are winning. Expect the book to tilt short gamma.`;
+    $("#read").innerHTML = `<div class="h">THE READ</div><p>${regTxt} ${flipTxt}</p><p>${eco} ${vol}</p>${liveNote ? `<p class="muted">${liveNote}</p>` : ""}`;
+  }
+
+  // ---------- experiment ----------
+  $("#runExp").addEventListener("click", () => {
+    const btn = $("#runExp"); btn.disabled = true; $("#expStatus").textContent = "Running with dealer hedging on…"; $("#expOut").innerHTML = "";
+    setTimeout(() => {
+      const base = Object.assign({}, P, { bias: [0, 0, 0, 0], optBias: [0, 0, 0, 0] });
+      const on = E.experiment(base, 24, 1500);
+      $("#expStatus").textContent = "Running with dealer hedging off…";
+      setTimeout(() => {
+        const off = E.experiment(Object.assign({}, base, { hedge: 0 }), 24, 1500);
+        const row = (lab, x) => `<tr><td>${lab}</td><td>${x.long ? (x.long.vol * 100 / 100).toFixed(1) + "%" : "–"}</td><td>${x.short ? x.short.vol.toFixed(1) + "%" : "–"}</td><td>${x.long && x.short ? (x.short.vol / x.long.vol).toFixed(2) + "×" : "–"}</td><td>${x.long ? x.long.kurt.toFixed(1) : "–"} / ${x.short ? x.short.kurt.toFixed(1) : "–"}</td><td>${(x.shortShare * 100).toFixed(0)}%</td><td>${x.pairedWins}/${x.pairedN}</td><td>${x.crashes}</td></tr>`;
+        const mech = on.short && off.short ? on.short.vol - off.short.vol : 0, gapOff = off.short && off.long ? off.short.vol - off.long.vol : 0;
+        $("#expOut").innerHTML = `<table><thead><tr><th>Run</th><th>Vol · long γ</th><th>Vol · short γ</th><th>Ratio</th><th>Kurtosis L / S</th><th>Time short γ</th><th>Seeds short &gt; long</th><th>−10%/24h crashes</th></tr></thead><tbody>${row("Dealers hedge", on)}${row("Dealers don't hedge", off)}</tbody></table>
+          <p style="margin:10px 0 0">With hedging on, short-gamma hours run at <b>${on.short ? on.short.vol.toFixed(1) : "–"}%</b> annualized vol against <b>${on.long ? on.long.vol.toFixed(1) : "–"}%</b> in long-gamma hours. Turning hedging off still leaves a <b>${gapOff.toFixed(1)}</b>-point gap. That part is <b>selection</b>: option buyers multiply when vol is already high. The rest, about <b>${mech.toFixed(1)}</b> points of short-gamma vol, is the <b>mechanical</b> dealer channel. The flip "works" in both cases, but only part of it is caused by hedging.</p>
+          <p class="muted" style="margin:6px 0 0">Seeds 1000–1023 · 1,500 simulated hours each after a 300-hour burn-in · current slider settings · regime measured at the start of each hour.</p>`;
+        $("#expStatus").textContent = "Done. Change the sliders and run again."; btn.disabled = false;
+      }, 30);
+    }, 30);
+  });
+
+  // ---------- loop ----------
+  let frame = 0;
+  function tick() {
+    if (S) {
+      if (playing) for (let i = 0; i < speed; i++) E.step(S);
+      const prof = E.profile(S);
+      drawPrice(prof); drawLadder(); drawProfile(prof); drawG();
+      drawStack("#cSpot", "n", SPC, E.SPOT); drawStack("#cOpt", "m", OPC, E.OPT);
+      if (frame++ % 10 === 0) { renderTiles(prof); renderRead(prof); $("#status").textContent = `t = ${S.t}h · day ${(S.t / 24).toFixed(1)}`; }
+    }
+    requestAnimationFrame(tick);
+  }
+  reset().then(() => requestAnimationFrame(tick));
+})();
+</script>
+</body>
+</html>
