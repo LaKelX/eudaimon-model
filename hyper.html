@@ -75,7 +75,8 @@
   .lvl .track { position:relative; height:12px; background:var(--panel2); border-radius:3px; }
   .lvl .track .thr { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text); left:50%; }
   .lvl .track .cur { position:absolute; top:2px; width:8px; height:8px; border-radius:50%; transform:translateX(-50%); }
-  .lvl .why { grid-column:1/-1; color:var(--faint); font:11.5px Inter, sans-serif; margin-top:-4px; }
+  @media (max-width:600px) { .lvl { grid-template-columns:1fr auto; } .lvl .track { grid-column:1/-1; order:3; } .lvl .flag { justify-self:end; } .lrow { grid-template-columns:110px 1fr 44px 48px; } }
+  .lvl .why { grid-column:1/-1; order:4; color:var(--faint); font:11.5px Inter, sans-serif; margin-top:-4px; }
   .flag { font:700 10px var(--mono); padding:2px 6px; border-radius:3px; text-align:center; }
   .flag.b { background:#3a1d16; color:var(--neg); border:1px solid var(--neg); } .flag.ok { color:var(--muted); border:1px solid var(--line); }
   .chips { display:flex; flex-wrap:wrap; gap:6px; } .chip { font:12px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 9px; color:var(--text); background:var(--panel2); }
