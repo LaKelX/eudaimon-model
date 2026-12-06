@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230b0b0c%22/%3E%3Cpath d=%22M16 5l7 11-7 11-7-11z%22 fill=%22%23c9a75e%22/%3E%3C/svg%3E">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eudaimon Hyper Model</title>
+<meta name="description" content="One live model of the economy: consumer demand, labor, inflation, liquidity, production, housing, market pricing and economic language, fused into a single Hyper Index with key levels, a recession model and a self-grading prediction ledger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0b0c; --panel:#121214; --panel2:#18181b; --line:#26262a; --text:#ecebe7; --muted:#9a978f; --faint:#6d6a64; --gold:#c9a75e;
+    --pos:#3987e5; --neg:#d95926; --up:#199e70; --dn:#e66767; --peak:#9085e9; --mono:"JetBrains Mono", ui-monospace, Menlo, monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .wrap { max-width:1480px; margin:0 auto; padding:18px 16px 56px; }
+  nav.top { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; margin-bottom:14px; }
+  nav.top a { color:var(--muted); text-decoration:none; } nav.top a.on { color:var(--gold); }
+  .bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:1px solid var(--line); background:var(--panel); border-radius:10px; padding:10px 12px; font:12.5px var(--mono); }
+  .brand { font-weight:700; letter-spacing:.06em; color:var(--gold); }
+  .status { margin-left:auto; color:var(--muted); display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--up); display:inline-block; margin-right:6px; box-shadow:0 0 8px var(--up); animation:pulse 2s infinite; }
+  .dot.off { background:var(--dn); box-shadow:0 0 8px var(--dn); animation:none; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  .tape { overflow:hidden; border:1px solid var(--line); background:var(--panel); border-radius:10px; margin:10px 0; white-space:nowrap; position:relative; }
+  .tape .track { display:inline-flex; gap:26px; padding:8px 0; animation:scroll 70s linear infinite; font:12.5px var(--mono); }
+  .tape:hover .track { animation-play-state:paused; }
+  @keyframes scroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  .tape .it { display:inline-flex; gap:8px; align-items:center; } .tape .nm { color:var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .tape .track { animation:none; } .dot { animation:none; } }
+  .up { color:var(--up); } .dn { color:var(--dn); } .muted { color:var(--muted); } .faint { color:var(--faint); }
+  .hero { display:grid; grid-template-columns:330px 1fr 300px; gap:10px; }
+  @media (max-width:1100px) { .hero { grid-template-columns:1fr 1fr; } .hero .read { grid-column:1/-1; order:3; } }
+  @media (max-width:700px) { .hero { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; position:relative; min-width:0; }
+  .ch { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .ch h3 { margin:0; font:700 12.5px var(--mono); letter-spacing:.06em; }
+  .ch .sub { color:var(--muted); font-size:12px; }
+  .ch .r { margin-left:auto; }
+  .big { font:700 46px/1 var(--mono); font-variant-numeric:tabular-nums; }
+  .lbl { font:600 11px var(--mono); color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+  .read p { margin:6px 0; } .read b { font-family:var(--mono); }
+  .gauge { display:block; width:100%; max-width:300px; margin:0 auto; }
+  .kv { display:grid; grid-template-columns:1fr auto; gap:4px 10px; font:12.5px var(--mono); margin-top:8px; }
+  .kv span:nth-child(odd) { color:var(--muted); }
+  .engines { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; margin-top:10px; }
+  .eng { cursor:pointer; transition:border-color .15s; } .eng:hover, .eng.sel { border-color:var(--gold); }
+  .eng .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .eng .nm { font:700 12.5px var(--mono); letter-spacing:.04em; }
+  .eng .sc { font:700 22px var(--mono); font-variant-numeric:tabular-nums; }
+  .eng .desc { font-size:12px; color:var(--muted); min-height:34px; }
+  .qbar { display:flex; gap:3px; margin:6px 0 4px; } .qbar i { flex:1; height:6px; border-radius:2px; background:var(--panel2); border:1px solid var(--line); }
+  .eng .meta { display:flex; justify-content:space-between; font:11.5px var(--mono); color:var(--muted); gap:6px; flex-wrap:wrap; }
+  .eng canvas { height:46px; margin-top:6px; }
+  .pill { font:700 9.5px var(--mono); padding:1px 5px; border-radius:3px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .detail { margin-top:10px; display:none; } .detail.on { display:block; }
+  table { width:100%; border-collapse:collapse; font:12.5px var(--mono); }
+  th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; vertical-align:middle; }
+  th:first-child, td:first-child, #ledger td:nth-child(2), #ledger th:nth-child(2) { text-align:left; } th { color:var(--muted); font-weight:600; font-size:11.5px; }
+  .zbar { position:relative; height:10px; width:120px; display:inline-block; background:var(--panel2); border-radius:2px; vertical-align:middle; }
+  .zbar::before { content:""; position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:var(--muted); }
+  .zbar b { position:absolute; top:1px; height:8px; border-radius:2px; }
+  .tw { overflow-x:auto; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); gap:10px; margin-top:10px; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:10px; margin-top:10px; }
+  canvas.chart { display:block; width:100%; cursor:crosshair; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font:11.5px var(--mono); color:var(--muted); margin:0 0 6px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .key { width:14px; height:3px; border-radius:2px; display:inline-block; } .key.sq { width:10px; height:10px; }
+  .tip { position:absolute; pointer-events:none; background:#0e0e10; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font:12px/1.5 var(--mono); display:none; z-index:20; min-width:170px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .tip .h { color:var(--muted); } .tip .r { display:flex; justify-content:space-between; gap:14px; }
+  .lvl { display:grid; grid-template-columns:minmax(150px,1.3fr) 90px minmax(120px,1fr) 80px; gap:10px; align-items:center; padding:7px 4px; border-bottom:1px solid var(--line); font:12.5px var(--mono); }
+  .lvl .track { position:relative; height:12px; background:var(--panel2); border-radius:3px; }
+  .lvl .track .thr { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text); left:50%; }
+  .lvl .track .cur { position:absolute; top:2px; width:8px; height:8px; border-radius:50%; transform:translateX(-50%); }
+  .lvl .why { grid-column:1/-1; color:var(--faint); font:11.5px Inter, sans-serif; margin-top:-4px; }
+  .flag { font:700 10px var(--mono); padding:2px 6px; border-radius:3px; text-align:center; }
+  .flag.b { background:#3a1d16; color:var(--neg); border:1px solid var(--neg); } .flag.ok { color:var(--muted); border:1px solid var(--line); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; } .chip { font:12px var(--mono); border:1px solid var(--line); border-radius:999px; padding:3px 9px; color:var(--text); background:var(--panel2); }
+  .chip small { color:var(--muted); margin-left:4px; }
+  .news { max-height:430px; overflow-y:auto; border-top:1px solid var(--line); }
+  .ni { padding:8px 2px; border-bottom:1px solid #1b1b1e; } .ni a { color:var(--text); text-decoration:none; } .ni a:hover { text-decoration:underline; }
+  .ni .m { font:11.5px var(--mono); color:var(--faint); display:flex; gap:6px; flex-wrap:wrap; margin-top:2px; }
+  .lrow { display:grid; grid-template-columns:150px 1fr 60px 64px; gap:10px; align-items:center; font:12.5px var(--mono); padding:5px 0; border-bottom:1px solid #1b1b1e; }
+  .lrow .bar2 { height:10px; background:var(--panel2); border-radius:2px; position:relative; } .lrow .bar2 b { position:absolute; left:0; top:0; bottom:0; border-radius:2px; background:var(--gold); }
+  .method p { color:#d6d4ce; margin:6px 0; } .method h4 { margin:2px 0 6px; font:700 12px var(--mono); color:var(--gold); letter-spacing:.06em; }
+  .refs { font-size:12.5px; color:var(--muted); } .refs li { margin:3px 0; }
+  .err { color:var(--dn); }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; }
+  .seg button { background:transparent; color:var(--muted); border:0; padding:4px 9px; font:600 11.5px var(--mono); cursor:pointer; }
+  .seg button + button { border-left:1px solid var(--line); } .seg button[aria-pressed=true] { background:var(--text); color:#111; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a href="index.html">The Evolutionary Economy</a><a href="hyper.html" class="on">Hyper Model</a><a href="market.html">The Market Mind</a><a href="lineage.html">The Lineage</a><a href="reality.html">Reality Board</a><a href="codex.html">The Codex</a><a href="terminal.html">Dealer Terminal</a><a href="gex-evo.html">Gamma Ecology</a><a href="field.html">The Field</a><a href="https://lakelx.github.io/eudaimon-chamber/">The Chamber</a>
+  </nav>
+
+  <div class="bar">
+    <span class="brand">EUDAIMON · HYPER MODEL</span>
+    <span class="muted">8 engines → 1 index · live public data · self-grading</span>
+    <span class="status"><span id="live"><span class="dot off"></span>LOADING</span><span id="built"></span><span id="next"></span></span>
+  </div>
+
+  <div class="tape" id="tape" aria-label="Market tape"><div class="track" id="track"></div></div>
+
+  <div class="hero">
+    <div class="card">
+      <div class="ch"><h3>HYPER INDEX</h3><span class="sub">−100 contraction · +100 boom</span></div>
+      <canvas class="gauge" id="gauge" width="300" height="170"></canvas>
+      <div style="text-align:center;margin-top:-6px"><div class="big" id="hyperV">–</div><div class="lbl" id="hyperL"></div></div>
+      <div class="kv" id="heroKV"></div>
+    </div>
+    <div class="card read" id="read"><div class="ch"><h3>THE READ</h3></div><p class="muted">Loading the economy…</p></div>
+    <div class="card">
+      <div class="ch"><h3>REGIME MAP</h3><span class="sub">growth × inflation, 24m trail</span></div>
+      <canvas class="chart" id="quad" height="250"></canvas><div class="tip" id="tQuad"></div>
+    </div>
+  </div>
+
+  <div class="engines" id="engines"></div>
+  <div class="card detail" id="detail"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="ch"><h3>HYPER INDEX HISTORY</h3><span class="sub">monthly, with NBER recessions and model recession probability</span>
+        <span class="r seg" id="span"><button data-v="120">10Y</button><button data-v="240">20Y</button><button data-v="999">ALL</button></span></div>
+      <div class="legend"><span><i class="key" style="background:var(--text)"></i>Hyper Index</span><span><i class="key" style="background:var(--peak)"></i>Recession probability (12m)</span><span><i class="key sq" style="background:#2a2a30"></i>NBER recession</span></div>
+      <canvas class="chart" id="hist" height="300"></canvas><div class="tip" id="tHist"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>KEY ECONOMIC LEVELS</h3><span class="sub">the economy's walls: thresholds that have mattered before</span></div>
+      <div id="levels"></div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="ch"><h3>ECONOMIC LANGUAGE</h3><span class="sub" id="langSub"></span></div>
+      <div id="langCats"></div>
+      <div class="lbl" style="margin:12px 0 6px">Trending phrases (vs. recent days)</div>
+      <div class="chips" id="trend"></div>
+      <div class="lbl" style="margin:12px 0 6px">Most-used phrases now</div>
+      <div class="chips" id="topTerms"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>HEADLINE STREAM</h3><span class="sub">tagged by language category</span></div>
+      <div class="news" id="news"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>FEEDBACK LOOP</h3><span class="sub">engines earn weight by being right</span></div>
+      <div class="legend"><span><i class="key sq" style="background:var(--gold)"></i>Current weight in the Hyper Index</span></div>
+      <div id="weights"></div>
+      <div class="lbl" style="margin:12px 0 6px">Live record (30-day calls)</div>
+      <div id="record" class="muted" style="font:12.5px var(--mono)"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="ch"><h3>PREDICTION LEDGER</h3><span class="sub">every engine makes one dated 30-day call per day; graded automatically against its market proxy</span></div>
+    <div class="tw" id="ledger"></div>
+  </div>
+
+  <div class="grid3 method">
+    <div class="card"><h4>HOW THE HYPER MODEL WORKS</h4>
+      <p>Each engine turns 4–6 indicators into z-scores against their own last ten years, signed so that positive always means stronger growth (or, for inflation, hotter prices), and averages them. The Q-score maps that to 0–5.</p>
+      <p>The Hyper Index is a weighted blend of the growth engines, scaled to ±100. Weights start from each engine's backtest hit rate and then move with its live record (multiplicative weights: engines that call their market proxy correctly gain weight; wrong calls lose it).</p>
+      <p>The regime map plots growth engines against inflation pressure. The recession model is a logistic regression of the next 12 months of NBER recession on the yield curve, the Sahm rule, credit spreads, financial conditions and claims growth.</p></div>
+    <div class="card"><h4>WHAT IS LIVE, AND WHAT IS NOT</h4>
+      <p>Rebuilt every hour by GitHub Actions: FRED (Federal Reserve Economic Data) public series, Yahoo Finance prices, and headlines from Google News, the Federal Reserve and the site's news tape. The page refreshes itself.</p>
+      <p>Honesty notes: historical engine scores use today's revised data, not the data available at the time. Backtests lag macro scores one month to respect release delays. Language indices are keyword counts on headlines, not a language model, and need about a week of history to calibrate. This is a research instrument, not investment advice.</p></div>
+    <div class="card"><h4>SOURCES & LINEAGE</h4>
+      <ul class="refs">
+        <li>Sahm (2019), "Direct stimulus payments to individuals," Hamilton Project: the Sahm rule</li>
+        <li>Estrella & Mishkin (1998), "Predicting U.S. recessions: financial variables as leading indicators," <i>REStat</i></li>
+        <li>Stock & Watson (2002), "Macroeconomic forecasting using diffusion indexes," <i>JBES</i></li>
+        <li>Baker, Bloom & Davis (2016), "Measuring economic policy uncertainty," <i>QJE</i></li>
+        <li>Shapiro, Sudhof & Wilson (2022), "Measuring news sentiment," <i>Journal of Econometrics</i></li>
+        <li>Littlestone & Warmuth (1994), "The weighted majority algorithm," <i>Information and Computation</i></li>
+        <li>Data: FRED (St. Louis Fed), Chicago Fed NFCI, Atlanta Fed GDPNow, ICE BofA HY OAS, University of Michigan</li>
+      </ul></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = q => document.querySelector(q);
+  const COL = { text:"#ecebe7", muted:"#9a978f", faint:"#6d6a64", line:"#26262a", panel2:"#18181b", gold:"#c9a75e", pos:"#3987e5", neg:"#d95926", up:"#199e70", dn:"#e66767", peak:"#9085e9" };
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const sgn = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+  const polCol = v => v == null ? COL.muted : v >= 0 ? COL.pos : COL.neg;
+  let D = null, sel = null, span = 240, nextAt = 0;
+
+  // ---------- canvas helpers ----------
+  function ctx(c) { const r = devicePixelRatio || 1, w = c.clientWidth || +c.getAttribute("width"), h = +c.getAttribute("height"); if (c.width !== w * r || c.height !== h * r) { c.width = w * r; c.height = h * r; c.style.height = h + "px"; } const g = c.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); return { g, w, h }; }
+  const hover = {};
+  function bindHover(cid, tid, fn, redraw) {
+    const c = $(cid), card = c.parentElement, t = $(tid);
+    c.addEventListener("mousemove", e => { const r = c.getBoundingClientRect(); hover[cid] = { x: e.clientX - r.left, y: e.clientY - r.top }; const html = fn(hover[cid].x, hover[cid].y);
+      if (!html) { t.style.display = "none"; } else { t.innerHTML = html; t.style.display = "block"; const cr = card.getBoundingClientRect(); t.style.left = Math.min(e.clientX - cr.left + 14, cr.width - t.offsetWidth - 6) + "px"; t.style.top = (e.clientY - cr.top + 12) + "px"; }
+      redraw && redraw(); });
+    c.addEventListener("mouseleave", () => { hover[cid] = null; t.style.display = "none"; redraw && redraw(); });
+  }
+  function spark(c, vals, opts = {}) {
+    const { g, w, h } = ctx(c), v = vals.map((x, i) => [i, x]).filter(p => p[1] != null); if (v.length < 2) return;
+    let lo = Math.min(...v.map(p => p[1])), hi = Math.max(...v.map(p => p[1])); if (opts.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); } if (hi === lo) { hi += 1; lo -= 1; }
+    const X = i => 2 + (w - 4) * i / (vals.length - 1), Y = y => h - 3 - (h - 6) * (y - lo) / (hi - lo);
+    if (opts.zero) { g.strokeStyle = COL.line; g.beginPath(); g.moveTo(0, Y(0) + .5); g.lineTo(w, Y(0) + .5); g.stroke();
+      g.globalAlpha = .25; for (let k = 1; k < v.length; k++) { g.fillStyle = polCol(v[k][1]); g.fillRect(X(v[k - 1][0]), Math.min(Y(0), Y(v[k][1])), X(v[k][0]) - X(v[k - 1][0]) + .5, Math.abs(Y(v[k][1]) - Y(0))); } g.globalAlpha = 1; }
+    g.strokeStyle = opts.col || COL.text; g.lineWidth = 1.5; g.beginPath(); v.forEach((p, k) => k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke();
+    const L = v[v.length - 1]; g.fillStyle = opts.col || COL.text; g.beginPath(); g.arc(X(L[0]), Y(L[1]), 2.5, 0, 7); g.fill();
+  }
+
+  // ---------- gauge ----------
+  function drawGauge(v) {
+    const c = $("#gauge"), { g, w, h } = ctx(c), cx = w / 2, cy = h - 18, R = Math.min(w / 2 - 34, h - 36);
+    const ang = x => Math.PI + (x + 100) / 200 * Math.PI;
+    const steps = 40; for (let k = 0; k < steps; k++) { const a0 = -100 + 200 * k / steps, a1 = -100 + 200 * (k + 1) / steps, mid = (a0 + a1) / 2;
+      g.strokeStyle = mid < 0 ? COL.neg : COL.pos; g.globalAlpha = .18 + .6 * Math.abs(mid) / 100; g.lineWidth = 16; g.beginPath(); g.arc(cx, cy, R, ang(a0) + .004, ang(a1) - .004); g.stroke(); }
+    g.globalAlpha = 1; g.fillStyle = COL.faint; g.font = "10px JetBrains Mono"; g.textAlign = "center";
+    [-100, -50, 0, 50, 100].forEach(t => { const a = ang(t); g.fillText(t, cx + Math.cos(a) * (R + 16) , cy + Math.sin(a) * (R + 16) + 4); });
+    if (v == null) return; const a = ang(Math.max(-100, Math.min(100, v)));
+    g.strokeStyle = COL.text; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4)); g.stroke();
+    g.fillStyle = COL.text; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill();
+  }
+
+  // ---------- tape ----------
+  function fmtPx(s, v) { return s === "^TNX" ? v.toFixed(2) + "%" : v >= 1000 ? Math.round(v).toLocaleString() : v >= 100 ? v.toFixed(1) : v.toFixed(2); }
+  function renderTape() {
+    const it = D.tape.map(t => `<span class="it"><span class="nm">${esc(t.name)}</span><b>${fmtPx(t.sym, t.last)}</b><span class="${t.chg1d >= 0 ? "up" : "dn"}">${sgn(t.chg1d, 2)}%</span><span class="faint">1m ${sgn(t.chg1m, 1)}%</span></span>`).join("");
+    $("#track").innerHTML = it + it;
+  }
+
+  // ---------- hero ----------
+  const label100 = v => v == null ? "" : v >= 40 ? "STRONG EXPANSION" : v >= 10 ? "EXPANSION" : v > -10 ? "NEUTRAL / TURNING" : v > -40 ? "SLOWING" : "CONTRACTION";
+  function renderHero() {
+    const H = D.hyper, R = D.recession, prev = H.hist.filter(p => p[1] != null), last = prev[prev.length - 2];
+    $("#hyperV").textContent = sgn(H.now, 1); $("#hyperV").style.color = polCol(H.now); $("#hyperL").textContent = label100(H.now); drawGauge(H.now);
+    const kv = [["Regime", D.regime.now], ["Recession prob. (12m)", R.available ? (R.now * 100).toFixed(0) + "%" : "n/a"],
+      ["GDPNow (Atlanta Fed)", D.gdpnow.value != null ? D.gdpnow.value.toFixed(1) + "% · " + D.gdpnow.date : "n/a"],
+      ["vs. last month-end", last ? sgn(H.now - last[1], 1) : "–"], ["Backtest (lagged, SPY next month)", H.backtest && H.backtest.hit != null ? (H.backtest.hit * 100).toFixed(0) + "% of " + H.backtest.n : "–"]];
+    $("#heroKV").innerHTML = kv.map(([a, b]) => `<span>${a}</span><b>${esc(b)}</b>`).join("");
+  }
+  function renderRead() {
+    const E = D.engines, H = D.hyper, R = D.recession;
+    const growth = E.filter(e => e.key !== "inflation" && e.key !== "language"), best = [...growth].sort((a, b) => b.score - a.score), mov = [...E].filter(e => e.chg != null).sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
+    const br = D.levels.filter(l => l.breached), near = D.levels.filter(l => !l.breached).sort((a, b) => Math.abs(a.dist / (a.level || 1)) - Math.abs(b.dist / (b.level || 1)));
+    const inf = E.find(e => e.key === "inflation"), con = E.find(e => e.key === "consumer"), lang = D.language.categories;
+    const topLang = [...lang].filter(c => c.z != null).sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0];
+    const p1 = `The Hyper Index reads <b style="color:${polCol(H.now)}">${sgn(H.now, 1)}</b>: <b>${label100(H.now).toLowerCase()}</b>, in a <b>${esc(D.regime.now)}</b> regime (growth ${sgn(D.regime.growth, 2)}σ, inflation pressure ${sgn(D.regime.inflation, 2)}σ). ${R.available ? `The recession model puts the next 12 months at <b>${(R.now * 100).toFixed(0)}%</b>.` : ""}`;
+    const p2 = `Strongest engine: <b>${esc(best[0].name)}</b> (${sgn(best[0].score, 2)}σ). Weakest: <b>${esc(best[best.length - 1].name)}</b> (${sgn(best[best.length - 1].score, 2)}σ). Consumer demand sits at Q${con.q.toFixed(1)}/5${mov[0] ? `; the biggest move since last month-end is <b>${esc(mov[0].name)}</b> (${sgn(mov[0].chg, 2)}σ)` : ""}. Inflation pressure is ${inf.score > 0.5 ? "running hot" : inf.score < -0.5 ? "cooling" : "near its ten-year norm"}.`;
+    const p3 = br.length ? `<b class="dn">${br.length} key level${br.length > 1 ? "s" : ""} breached:</b> ${br.map(l => esc(l.name)).join(" · ")}.${near[0] ? ` Closest to breaking: <b>${esc(near[0].name)}</b>.` : ""}` : `No key level is breached.${near[0] ? ` Closest to breaking: <b>${esc(near[0].name)}</b> (${near[0].value} vs ${near[0].level}).` : ""}`;
+    const p4 = D.language.calibrating ? `Economic language is still calibrating (${D.language.days} day${D.language.days === 1 ? "" : "s"} of history); its weight is reduced until it has a week.` : topLang ? `In the headlines, <b>${esc(topLang.label.toLowerCase())}</b> is the most unusual signal (${sgn(topLang.z, 1)}σ vs. recent days).` : "";
+    $("#read").innerHTML = `<div class="ch"><h3>THE READ</h3><span class="sub">written from the numbers on this page</span></div><p>${p1}</p><p>${p2}</p><p>${p3}</p><p>${p4}</p>`;
+  }
+
+  // ---------- quadrant ----------
+  let qGeo = null;
+  function drawQuad() {
+    const c = $("#quad"), { g, w, h } = ctx(c), T = D.regime.trail, pad = 26;
+    const m = Math.max(0.6, ...T.map(p => Math.abs(p.g)), ...T.map(p => Math.abs(p.i))) * 1.35;
+    const X = v => pad + (w - 2 * pad) * (v + m) / (2 * m), Y = v => h - pad - (h - 2 * pad) * (v + m) / (2 * m);
+    g.strokeStyle = COL.line; g.beginPath(); g.moveTo(X(0) + .5, pad / 2); g.lineTo(X(0) + .5, h - pad / 2); g.moveTo(pad / 2, Y(0) + .5); g.lineTo(w - pad / 2, Y(0) + .5); g.stroke();
+    g.font = "600 10.5px JetBrains Mono"; g.fillStyle = COL.faint;
+    g.textAlign = "left"; g.fillText("STAGFLATION", 6, 14); g.fillText("SLOWDOWN", 6, h - 6);
+    g.textAlign = "right"; g.fillText("OVERHEATING", w - 6, 14); g.fillText("GOLDILOCKS", w - 6, h - 6);
+    g.textAlign = "center"; g.fillText("growth →", w / 2 + 40, Y(0) - 5); g.save(); g.translate(X(0) - 6, h / 2 - 30); g.rotate(-Math.PI / 2); g.fillText("inflation →", 0, 0); g.restore();
+    g.strokeStyle = COL.muted; g.lineWidth = 1.2; g.beginPath(); T.forEach((p, k) => k ? g.lineTo(X(p.g), Y(p.i)) : g.moveTo(X(p.g), Y(p.i))); g.stroke();
+    T.forEach((p, k) => { const last = k === T.length - 1; g.fillStyle = last ? COL.gold : COL.muted; g.globalAlpha = last ? 1 : .25 + .6 * k / T.length; g.beginPath(); g.arc(X(p.g), Y(p.i), last ? 6 : 3, 0, 7); g.fill(); });
+    g.globalAlpha = 1; const L = T[T.length - 1]; g.fillStyle = COL.gold; g.font = "700 11px JetBrains Mono"; g.textAlign = "left"; g.fillText("NOW", X(L.g) + 9, Y(L.i) + 4);
+    qGeo = { X, Y, T };
+  }
+  bindHover("#quad", "#tQuad", (x, y) => { if (!qGeo) return null; let best = null, bd = 1e9; qGeo.T.forEach(p => { const d = Math.hypot(qGeo.X(p.g) - x, qGeo.Y(p.i) - y); if (d < bd) { bd = d; best = p; } });
+    if (!best || bd > 18) return null; return `<div class="h">${best.m === "now" ? "Now" : best.m}</div><div class="r"><span>Growth</span><b>${sgn(best.g, 2)}σ</b></div><div class="r"><span>Inflation pressure</span><b>${sgn(best.i, 2)}σ</b></div>`; });
+
+  // ---------- engines ----------
+  function renderEngines() {
+    $("#engines").innerHTML = D.engines.map(e => {
+      const q = Math.round(e.q * 2) / 2, bars = [1, 2, 3, 4, 5].map(k => `<i style="background:${k <= q ? polCol(e.score) : k - .5 === q ? polCol(e.score) + "88" : ""}"></i>`).join("");
+      const bt = e.backtest && e.backtest.hit != null ? `bt ${(e.backtest.hit * 100).toFixed(0)}%` : "bt –", lv = e.live ? `live ${e.live.hits}/${e.live.n}` : "live 0/0";
+      return `<div class="card eng${sel === e.key ? " sel" : ""}" data-k="${e.key}" tabindex="0" role="button" aria-label="${esc(e.name)} details">
+        <div class="top"><span class="nm">${esc(e.name.toUpperCase())}</span><span class="sc" style="color:${polCol(e.score)}">${sgn(e.score, 2)}σ</span></div>
+        <div class="qbar" title="Q-score ${e.q}/5">${bars}</div>
+        <div class="meta"><span>Q ${e.q.toFixed(1)}/5</span><span>${e.chg == null ? "" : (e.chg >= 0 ? "▲ " : "▼ ") + sgn(e.chg, 2) + " m/m"}</span><span>w ${e.weight != null ? (e.weight * 100).toFixed(0) + "%" : "axis"}</span></div>
+        <div class="desc">${esc(e.desc)}${e.calibrating ? ' <span class="pill">CALIBRATING</span>' : ""}</div>
+        <canvas data-s="${e.key}"></canvas>
+        <div class="meta"><span>${bt}</span><span>${lv}</span><span>vs ${esc(e.proxy)}</span></div></div>`; }).join("");
+    document.querySelectorAll("#engines canvas").forEach(c => { c.setAttribute("height", 46); const e = D.engines.find(x => x.key === c.dataset.s);
+      const vals = e.key === "language" ? (D.language.categories.find(x => x.key === "recession")?.hist || []).map(v => -v) : e.hist; spark(c, vals, { zero: e.key !== "language" }); });
+    document.querySelectorAll("#engines .eng").forEach(el => { const go = () => { sel = sel === el.dataset.k ? null : el.dataset.k; renderEngines(); renderDetail(); }; el.addEventListener("click", go); el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } }); });
+  }
+  const fmtVal = (i) => i.unit === "K" ? i.value.toFixed(0) + "K" : i.unit === "K/mo" ? i.value.toFixed(0) + "K" : i.value.toFixed(Math.abs(i.value) >= 100 ? 1 : 2) + (i.unit && i.unit.startsWith("%") ? "%" : "");
+  function renderDetail() {
+    const el = $("#detail"); if (!sel) { el.classList.remove("on"); return; }
+    const e = D.engines.find(x => x.key === sel); el.classList.add("on");
+    if (e.key === "language") { el.innerHTML = `<div class="ch"><h3>${esc(e.name.toUpperCase())}</h3><span class="sub">see the Economic Language panel below: categories, trending phrases and the headline stream</span></div>`; return; }
+    el.innerHTML = `<div class="ch"><h3>${esc(e.name.toUpperCase())} · INDICATORS</h3><span class="sub">z = distance from its own 10-year average, in standard deviations; signed contribution = what it adds to the engine</span><span class="r"><button class="seg" style="padding:4px 9px;color:var(--muted);background:none;font:600 11.5px var(--mono)" id="closeD">CLOSE ✕</button></span></div>
+      <div class="tw"><table><thead><tr><th>Indicator</th><th>Latest</th><th>As of</th><th>z</th><th>Contribution</th><th>3y trend</th></tr></thead><tbody>${e.indicators.map(i => { const c = i.z == null ? null : i.sign * Math.max(-3, Math.min(3, i.z));
+        const bw = c == null ? 0 : Math.abs(c) / 3 * 50; return `<tr><td>${esc(i.label)}${i.stale ? ' <span class="pill">STALE</span>' : ""}</td><td>${fmtVal(i)}</td><td class="muted">${esc(i.date)}</td><td>${i.z == null ? "–" : sgn(i.z, 2)}</td>
+        <td><span class="zbar"><b style="${c >= 0 ? "left:50%" : "right:50%"};width:${bw}%;background:${polCol(c)}"></b></span> ${c == null ? "" : sgn(c, 2)}</td><td><canvas width="140" height="28" data-ind="${esc(i.id)}" style="width:140px;height:28px;display:inline-block"></canvas></td></tr>`; }).join("")}</tbody></table></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Live call graded against <b>${esc(e.proxy)}</b> (${esc(e.proxyDesc)}). Backtest: score lagged one month vs. the next month's move${e.backtest && e.backtest.hit != null ? `, right ${(e.backtest.hit * 100).toFixed(0)}% of ${e.backtest.n} months` : ""}.</p>`;
+    el.querySelectorAll("canvas[data-ind]").forEach(c => { const i = e.indicators.find(x => x.id === c.dataset.ind); c.setAttribute("height", 28); spark(c, i.spark, { col: COL.muted }); });
+    $("#closeD").addEventListener("click", () => { sel = null; renderEngines(); renderDetail(); });
+  }
+
+  // ---------- history ----------
+  let hGeo = null;
+  function drawHist() {
+    const c = $("#hist"), { g, w, h } = ctx(c);
+    const H = D.hyper.hist.slice(-Math.min(span, D.hyper.hist.length)), rs = D.recession.available ? new Map(D.recession.series.map(r => [r[0], r])) : new Map();
+    const n = H.length, x0 = 40, y0 = 8, y1 = h - 92, p0 = h - 78, p1 = h - 22;
+    const X = i => x0 + (w - x0 - 10) * i / (n - 1), Y = v => y0 + (y1 - y0) * (100 - v) / 200, P = v => p1 - (p1 - p0) * v;
+    H.forEach((p, i) => { const r = rs.get(p[0]); if (r && r[2] === 1) { g.fillStyle = "#24242a"; g.fillRect(X(i) - (w - x0) / n / 2, y0, (w - x0) / n + 1, p1 - y0); } });
+    g.font = "10.5px JetBrains Mono"; g.fillStyle = COL.faint; g.textAlign = "right";
+    [100, 50, 0, -50, -100].forEach(v => { g.strokeStyle = v === 0 ? "#3a3a40" : COL.line; g.beginPath(); g.moveTo(x0, Y(v) + .5); g.lineTo(w - 10, Y(v) + .5); g.stroke(); g.fillText(v, x0 - 6, Y(v) + 4); });
+    g.globalAlpha = .22; for (let i = 1; i < n; i++) { const v = H[i][1]; if (v == null) continue; g.fillStyle = polCol(v); g.fillRect(X(i - 1), Math.min(Y(0), Y(v)), X(i) - X(i - 1) + .5, Math.abs(Y(v) - Y(0))); } g.globalAlpha = 1;
+    g.strokeStyle = COL.text; g.lineWidth = 1.8; g.beginPath(); let st = false; H.forEach((p, i) => { if (p[1] == null) { st = false; return; } st ? g.lineTo(X(i), Y(p[1])) : g.moveTo(X(i), Y(p[1])); st = true; }); g.stroke();
+    g.fillStyle = COL.faint; g.textAlign = "right"; ["100%", "0%"].forEach((l, k) => g.fillText(l, x0 - 6, (k ? p1 : p0) + 4)); g.strokeStyle = COL.line; g.beginPath(); g.moveTo(x0, p1 + .5); g.lineTo(w - 10, p1 + .5); g.stroke();
+    g.strokeStyle = COL.peak; g.lineWidth = 1.5; g.beginPath(); st = false; H.forEach((p, i) => { const r = rs.get(p[0]); if (!r) { st = false; return; } st ? g.lineTo(X(i), P(r[1])) : g.moveTo(X(i), P(r[1])); st = true; }); g.stroke();
+    g.fillStyle = COL.faint; g.textAlign = "center"; const yrs = new Set(); H.forEach((p, i) => { const y = p[0].slice(0, 4); if (p[0].endsWith("-01") && (+y) % (n > 200 ? 4 : 2) === 0 && !yrs.has(y)) { yrs.add(y); g.fillText(y, X(i), h - 6); } });
+    hGeo = { X, n, H, rs, x0, w };
+    const hv = hover["#hist"]; if (hv) { const i = Math.round((hv.x - x0) / (w - x0 - 10) * (n - 1)); if (i >= 0 && i < n) { g.strokeStyle = COL.muted; g.lineWidth = 1; g.beginPath(); g.moveTo(X(i) + .5, y0); g.lineTo(X(i) + .5, p1); g.stroke(); if (H[i][1] != null) { g.fillStyle = COL.text; g.beginPath(); g.arc(X(i), Y(H[i][1]), 4, 0, 7); g.fill(); } } }
+  }
+  bindHover("#hist", "#tHist", (x) => { const q = hGeo; if (!q) return null; const i = Math.round((x - q.x0) / (q.w - q.x0 - 10) * (q.n - 1)); const p = q.H[i]; if (!p) return null; const r = q.rs.get(p[0]);
+    return `<div class="h">${p[0]}</div><div class="r"><span>Hyper Index</span><b style="color:${polCol(p[1])}">${sgn(p[1], 1)}</b></div>${r ? `<div class="r"><span>Recession prob.</span><b>${(r[1] * 100).toFixed(0)}%</b></div><div class="r"><span>NBER recession</span><b>${r[2] === 1 ? "yes" : "no"}</b></div>` : ""}`; }, () => drawHist());
+  document.querySelectorAll("#span button").forEach(b => { b.setAttribute("aria-pressed", +b.dataset.v === span); b.addEventListener("click", () => { span = +b.dataset.v; document.querySelectorAll("#span button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawHist(); }); });
+
+  // ---------- levels ----------
+  function renderLevels() {
+    $("#levels").innerHTML = D.levels.map(l => {
+      const scale = Math.max(Math.abs(l.dist), Math.abs(l.level) * 0.5, 0.5) * 2, pos = 50 + 50 * l.dist / scale;
+      const v = l.unit === "$" ? "$" + l.value.toFixed(1) : l.value.toFixed(l.unit === "K" ? 0 : 2) + (l.unit && l.unit !== "index" && l.unit !== "pts" ? (l.unit.startsWith("%") ? "%" : "") : "");
+      const lvTxt = l.unit === "$" ? "$" + l.level : l.level + (l.unit === "K" ? "K" : l.unit.startsWith("%") ? "%" : "");
+      return `<div class="lvl"><span>${esc(l.name)}</span><b style="text-align:right">${v}</b>
+        <span class="track" title="${l.bad_above ? "Danger is above the line" : "Danger is below the line"}"><span class="thr"></span><span class="cur" style="left:${Math.max(3, Math.min(97, pos))}%;background:${l.breached ? COL.neg : COL.pos}"></span></span>
+        <span class="flag ${l.breached ? "b" : "ok"}">${l.breached ? "BREACHED" : (l.bad_above ? "below " : "above ") + lvTxt}</span><span class="why">${esc(l.why)}</span></div>`; }).join("") +
+      `<p class="faint" style="font:11.5px var(--mono);margin:8px 0 0">Line = threshold. Dot = today. Orange = on the danger side.</p>`;
+  }
+
+  // ---------- language ----------
+  function renderLanguage() {
+    const L = D.language; $("#langSub").textContent = `${L.n} headlines, last 72h · ${L.days} day${L.days === 1 ? "" : "s"} of history${L.calibrating ? " · calibrating" : ""}`;
+    const mx = Math.max(...L.categories.map(c => c.per100), 1);
+    $("#langCats").innerHTML = `<div class="lrow" style="color:var(--muted);font-size:11px"><span>CATEGORY</span><span>PER 100 HEADLINES</span><span style="text-align:right">NOW</span><span style="text-align:right">z</span></div>` +
+      L.categories.map(c => `<div class="lrow"><span>${esc(c.label)}</span><span class="bar2"><b style="width:${c.per100 / mx * 100}%"></b></span><b style="text-align:right">${c.per100.toFixed(1)}</b><span style="text-align:right;color:${c.z == null ? COL.faint : c.sign ? polCol(c.sign * c.z) : COL.muted}">${c.z == null ? "cal." : sgn(c.z, 1)}</span></div>`).join("");
+    $("#trend").innerHTML = L.trending.length ? L.trending.slice(0, 14).map(t => `<span class="chip">${esc(t.term)}<small>×${t.lift.toFixed(1)}</small></span>`).join("") : `<span class="muted">Needs at least two days of history.</span>`;
+    $("#topTerms").innerHTML = L.top.slice(0, 18).map(t => `<span class="chip">${esc(t.term)}<small>${t.count}</small></span>`).join("");
+    const ago = iso => { const m = (Date.now() - Date.parse(iso)) / 60000; return m < 60 ? Math.max(1, Math.round(m)) + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+    const lab = Object.fromEntries(L.categories.map(c => [c.key, c.label]));
+    $("#news").innerHTML = L.headlines.map(n => `<div class="ni"><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a><div class="m"><span>${ago(n.t)} ago</span><span>${esc(n.source)}</span>${n.cats.map(c => `<span class="pill">${esc(lab[c] || c)}</span>`).join("")}</div></div>`).join("");
+  }
+
+  // ---------- feedback ----------
+  function renderFeedback() {
+    const ws = D.engines.filter(e => e.weight != null).sort((a, b) => b.weight - a.weight), mx = Math.max(...ws.map(e => e.weight));
+    $("#weights").innerHTML = ws.map(e => `<div class="lrow"><span>${esc(e.name)}</span><span class="bar2"><b style="width:${e.weight / mx * 100}%"></b></span><b style="text-align:right">${(e.weight * 100).toFixed(0)}%</b><span style="text-align:right" class="muted">${e.backtest && e.backtest.hit != null ? (e.backtest.hit * 100).toFixed(0) + "% bt" : "new"}</span></div>`).join("");
+    const g = D.ledger.graded, hits = g.filter(p => p.result === "HIT").length, br = g.length ? g.reduce((a, p) => a + p.brier, 0) / g.length : null;
+    $("#record").innerHTML = g.length ? `${hits}/${g.length} calls right (${(hits / g.length * 100).toFixed(0)}%) · Brier ${br.toFixed(3)} (0.25 = coin flip, lower is better)` : `No calls have matured yet. The first ${D.ledger.open.length} calls come due ${esc(D.ledger.open[0]?.due || "in 30 days")}; weights start moving then.`;
+  }
+  function renderLedger() {
+    const rows = [...D.ledger.graded.slice(-30).reverse(), ...D.ledger.open.slice().reverse()].slice(0, 40);
+    const name = Object.fromEntries(D.engines.map(e => [e.key, e.name])); name.hyper = "HYPER INDEX";
+    $("#ledger").innerHTML = rows.length ? `<table><thead><tr><th>Made</th><th>Engine</th><th>Call</th><th>Proxy</th><th>Confidence</th><th>Entry</th><th>Due</th><th>Result</th></tr></thead><tbody>${rows.map(p => `<tr><td>${p.made}</td><td>${esc(name[p.engine] || p.engine)}</td><td style="color:${p.call === "UP" ? COL.up : COL.dn}">${p.call}</td><td>${esc(p.proxy)}</td><td>${(p.p * 100).toFixed(0)}%</td><td>${p.entry}</td><td class="muted">${p.due}</td><td>${p.result ? `<b style="color:${p.result === "HIT" ? COL.up : COL.dn}">${p.result}</b> ${sgn(p.ret, 1)}%` : '<span class="muted">open</span>'}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">The ledger opens on the first build.</p>`;
+  }
+
+  // ---------- load ----------
+  async function load() {
+    try {
+      const r = await fetch("data/hyper.json?ts=" + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status);
+      D = await r.json();
+      const age = (Date.now() - Date.parse(D.built.replace("Z", ":00Z"))) / 60000;
+      $("#live").innerHTML = `<span class="dot${age > 180 ? " off" : ""}"></span>${age > 180 ? "STALE" : "LIVE"}`;
+      $("#built").textContent = `built ${D.built.replace("T", " ")} UTC (${Math.round(age)}m ago)`;
+      renderTape(); renderHero(); renderRead(); drawQuad(); renderEngines(); renderDetail(); drawHist(); renderLevels(); renderLanguage(); renderFeedback(); renderLedger();
+    } catch (e) { $("#live").innerHTML = `<span class="dot off"></span>OFFLINE`; $("#read").innerHTML = `<div class="ch"><h3>THE READ</h3></div><p class="err">Could not load data/hyper.json (${esc(e.message || e)}).</p>`; }
+    nextAt = Date.now() + 60000;
+  }
+  setInterval(() => { const s = Math.max(0, Math.round((nextAt - Date.now()) / 1000)); $("#next").textContent = `refresh in ${s}s`; if (s === 0) load(); }, 1000);
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (D) { drawGauge(D.hyper.now); drawQuad(); renderEngines(); drawHist(); renderDetail(); } }, 150); });
+  load();
+})();
+</script>
+</body>
+</html>

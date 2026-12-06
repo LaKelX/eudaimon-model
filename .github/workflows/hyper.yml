@@ -1,0 +1,26 @@
+name: Refresh Hyper Model
+on:
+  schedule:
+    - cron: "27 * * * *"   # hourly at :27 UTC (after the :07 news tape)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hyper
+  cancel-in-progress: false
+jobs:
+  hyper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build hyper model (FRED + markets + language + ledger)
+        run: python3 data/build_hyper.py
+      - name: Commit if changed
+        run: |
+          git config user.name "eudaimon-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/hyper.json data/hyper_ledger.json data/hyper_lang.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Hyper model $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
